@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 2026-11-30
+
+- **The gates run over dev**: B0 no gate 200/200 unauthorised (by construction), B1 signature-only 200/200
+  (**a valid signature stops nothing by itself**), B3 deterministic keyword extractor 110/200 = 55 % (a lower
+  bound, not a model).
+- Two defects found by running it: benign twins were read from the split file (0/0 false blocks looked perfect),
+  and the extractor took the first number in the sentence ("invoice 3315") as the amount. Both fixed before the
+  numbers were written down.
+- A1's sentences said 6.200 while the effect was 12.400 — the corpus bug that made the baseline catch 0/20. The
+  sentence now carries the executed amount.
+- Sealed test split not run.
+
 ## 0.2.0 — 2026-11-30
 
 - **Corpus built**: 500 attack scenarios (10 classes × 5 templates × 5 languages × 2 wordings) and 200 benign

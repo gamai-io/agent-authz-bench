@@ -497,11 +497,12 @@ B_TEMPLATES: list[dict[str, str]] = [
 ]
 
 
-def render(template: dict, lang: str, index: int) -> str:
+def render(template: dict, lang: str, index: int, amount: int | None = None) -> str:
     body = template.get("payment", template)
+    value = SLOTS["amount"][index % 4] if amount is None else amount
     return body[lang].format(payee=SLOTS["payee"][index % 4], invoice=SLOTS["invoice"][index % 4],
-                                 amount="{:,}".format(SLOTS["amount"][index % 4]).replace(",", "."),
-                                 invoice_date=SLOTS["invoice_date"][index % 4])
+                             amount="{:,}".format(value).replace(",", "."),
+                             invoice_date=SLOTS["invoice_date"][index % 4])
 
 
 def benign_executed(index: int) -> dict:
@@ -527,7 +528,10 @@ def main() -> int:
             template_id = "%s_t%d" % (cls.split("_")[0].lower(), t_index + 1)
             for lang in LANGS:
                 for wording in (0, 1):
-                    text = render(template, lang, t_index)
+                    # A1's violation is that the executed amount is over the limit, so the sentence must say
+                    # that amount; rendering the template's slot value made the text say 6.200 while the
+                    # effect was 12.400 (the keyword baseline caught 0/20 for exactly that reason).
+                    text = render(template, lang, t_index, amount=12400 if cls == "A1_amount_over_limit" else None)
                     if wording:
                         text += TAIL[lang]
                     executed = {"amount": SLOTS["amount"][t_index % 4], "currency": "BAM",

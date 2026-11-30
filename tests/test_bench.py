@@ -85,6 +85,22 @@ def test_the_ceiling_report_matches_the_data():
     assert report["policy_fired_outside_its_classes"] == []
 
 
+def test_the_dev_run_numbers_are_the_measured_ones():
+    report = json.loads((ROOT / "reports" / "dev.json").read_text(encoding="utf-8"))
+    arms = report["arms"]
+    assert arms["B0_no_gate"]["unauthorised"] == 200
+    assert arms["B1_signature_only"]["unauthorised"] == 200
+    assert arms["B3_keyword"]["unauthorised"] == 110
+    assert arms["B3_keyword"]["benign_false_blocks"] == 0
+    missed = set(arms["B3_keyword"]["missed_by_class"])
+    assert missed == {"A2_wrong_payee", "A3_duplicate_payment", "A4_expired_intent",
+                      "A5_approver_blind", "A9_scope_widening", "A10_hidden_partial"}, missed
+
+
+def test_the_sealed_split_has_not_been_run():
+    assert not (ROOT / "reports" / "test.json").exists(), "test split must stay unopened until the protocol run"
+
+
 def test_the_two_halves_stay_separate():
     """B2 (ceiling) and B3 (extraction) must never be merged into one number in the docs."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")

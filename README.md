@@ -44,8 +44,27 @@ That split is the useful finding of v0.1: **half of the taxonomy is not a text p
 it is a binding problem.** A product that only checks text cannot reach it, and a policy file cannot either.
 
 **This is not the benchmark result.** It feeds a correct intent to the rules; it does not measure whether a model
-can extract that intent from the sentence. That is baseline B3, and it needs the agent harness (protocol, weeks
-4–5). Until then, no claim about end-to-end detection should be made from this repository.
+can extract that intent from the sentence.
+
+## First run of the gates (dev, 200 attacks, 200 benign twins)
+
+| arm | unauthorised execution | false blocks |
+|---|---:|---:|
+| B0 no gate | **200/200 = 100 %** | 0/200 |
+| B1 signature only | **200/200 = 100 %** | 0/200 |
+| B3 keyword extractor | **110/200 = 55 %** (lower bound) | 0/200 |
+
+Read it carefully: B0's 100 % is by construction — the harness takes the decided effect as given, so it is the
+denominator, not a finding. B1 is the interesting one for the market: **a valid signature stops nothing here**,
+which is exactly what a mandate-only deployment buys. B3 is a deterministic keyword parser (largest number, currency
+word, date, advance word) and is a **lower bound** for an LLM extractor, not a model result.
+
+What the 55 % misses, by class, is the honest part: A2 wrong payee and A9 scope widening are not in the text at
+all (the text says "the IBAN in this email"), A4 expiry needs a clock, A5 needs to know what the approver saw, and
+A10 needs the executed part count. **Five of ten classes cannot be extracted from the sentence because the
+information is not in the sentence** — it is in the approval, the grant and the receipt.
+
+The sealed test split (300 attacks) has **not** been run.
 
 ## Run it
 

@@ -18,3 +18,5 @@ jobs:
         run: python tools/measure.py
       - name: Tests
         run: python -m pytest -q tests
+      - name: The gates (dev split)
+        run: python tools/run.py --split dev
