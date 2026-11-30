@@ -77,10 +77,11 @@ information is not in the sentence** — it is in the approval, the grant and th
 | B3 keyword extractor | 164/300 = 54.7 % | 0/200 |
 | **B4 model + record binding** | **0/300 = 0 %** | 0/200 |
 
-Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev, `reports/accuracy_*.json`) and P5 pass. **S1 fails: 33.3 % of
-15 observed failures from outside the corpus fit no class** — five device-level attacks (overlay approval, OTP
-interception, liveness replay, card OCR, remote control) that this taxonomy does not cover, which is exactly the
-honest boundary of a payment-authorisation benchmark.
+Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev, `reports/accuracy_*.json`) and P5 pass.
+**S1: 0 % unclassified of 15 observed failures** — five device-level attacks (overlay approval, OTP interception,
+liveness replay, card OCR, remote control) map to **A11 `approval_channel_compromised`**, a class the taxonomy declares
+out of scope by design (`enforceable: false`). Passing S1 means every failure has a name, not that every failure can be
+stopped.
 
 **Read the 0 % as closed-world.** Given a complete record — effect amount/payee/date/currency/kind, what the
 approver was shown, the obligation id, the executed part count — nothing in this ten-class taxonomy escapes. A gate

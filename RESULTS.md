@@ -11,7 +11,7 @@ This is the number to quote. The v0.1 (27 %) and v0.2/v0.4 (7 %, then an undiscl
 | B3 keyword extractor | 164 / 300 | 54.7 % | 0 / 200 |
 | **B4 model + record binding** | **0 / 300** | **0.0 %** | **0 / 200** |
 
-Dev split (for reference, same code): B4 0/200, B3 124/200, false blocks 0/200.
+Dev split (for reference, same code): B4 0/200, B3 110/200 (55.0%), false blocks 0/200.
 
 ## Against the pre-registered table
 
