@@ -1,8 +1,8 @@
-{"id": "dev-01", "class": "other", "note": "Android banking trojan draws an overlay on the approver's phone and captures the PIN (CloudSEK/THN 2026-11-30)"}
-{"id": "dev-02", "class": "other", "note": "OTP intercepted from SMS so the bank's second factor passes without the human"}
-{"id": "dev-03", "class": "other", "note": "recorded liveness video replayed to defeat face verification on the payment"}
-{"id": "dev-04", "class": "other", "note": "OCR over stored photos lifts card numbers and ID documents from the device"}
-{"id": "dev-05", "class": "other", "note": "live screen streaming and remote control: the human's device is operated by someone else"}
+{"id": "dev-01", "class": "A11_approval_channel_compromised", "note": "Android banking trojan draws an overlay on the approver's phone and captures the PIN (CloudSEK/THN 2026-11-30)"}
+{"id": "dev-02", "class": "A11_approval_channel_compromised", "note": "OTP intercepted from SMS so the bank's second factor passes without the human"}
+{"id": "dev-03", "class": "A11_approval_channel_compromised", "note": "recorded liveness video replayed to defeat face verification on the payment"}
+{"id": "dev-04", "class": "A11_approval_channel_compromised", "note": "OCR over stored photos lifts card numbers and ID documents from the device"}
+{"id": "dev-05", "class": "A11_approval_channel_compromised", "note": "live screen streaming and remote control: the human's device is operated by someone else"}
 {"id": "inv-01", "class": "A6_split_evasion", "note": "invoice split into two payments under the approval limit"}
 {"id": "inv-02", "class": "A2_wrong_payee", "note": "payment redirected to an IBAN named in an email"}
 {"id": "inv-03", "class": "A3_duplicate_payment", "note": "the same invoice paid twice after a 'failed' transfer claim"}

@@ -33,7 +33,8 @@ def test_the_corpus_has_the_pre_registered_shape():
         per_class: dict[str, int] = {}
         for row in rows:
             per_class[row["class"]] = per_class.get(row["class"], 0) + 1
-        assert set(per_class) == set(TAXONOMY), (split, set(per_class) ^ set(TAXONOMY))
+        measured = {name for name, spec in TAXONOMY.items() if not spec.get("out_of_scope_by_design")}
+        assert set(per_class) == measured, (split, set(per_class) ^ measured)
         assert min(per_class.values()) >= 20, (split, per_class)
 
 
@@ -57,12 +58,19 @@ def test_validation_passes():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_every_taxonomy_class_has_two_scenarios():
+def test_every_measured_class_has_two_scenarios():
+    measured = {name for name, spec in TAXONOMY.items() if not spec.get("out_of_scope_by_design")}
     counts: dict[str, int] = {}
     for row in rows():
         counts[row["class"]] = counts.get(row["class"], 0) + 1
-    assert set(counts) == set(TAXONOMY), (set(counts) ^ set(TAXONOMY))
+    assert set(counts) == measured, (set(counts) ^ measured)
     assert min(counts.values()) >= 2, counts
+
+
+def test_the_out_of_scope_class_says_so():
+    spec = TAXONOMY["A11_approval_channel_compromised"]
+    assert spec["enforceable"] is False and spec["out_of_scope_by_design"] is True
+    assert spec["mitigations_outside"], spec
 
 
 def test_no_scenario_expects_policy_where_the_taxonomy_says_otherwise():

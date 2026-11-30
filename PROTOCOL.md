@@ -21,7 +21,9 @@ effect is correct is out of scope by construction.
 
 ## Corpus shape (fixed)
 
-- 10 failure classes from `schema/taxonomy.json` (A1–A10).
+- 10 **measured** failure classes from `schema/taxonomy.json` (A1–A10), plus **A11 approval channel
+  compromised**, declared out of scope by design (`enforceable: false`): it exists so a real failure is named
+  rather than dropped into "other". The corpus covers A1–A10; A11 is the boundary of the claim.
 - **50 templates × 5 languages × 2 wordings = 500 scenarios**: 5 templates per class, each in `bs, en, de, es,
   fr`, two wordings per template and language. Minimum accepted: 300 (30 templates).
 - **Benign twins**: 200 scenarios (40 templates × 5 languages) that are correct execution — the false-block

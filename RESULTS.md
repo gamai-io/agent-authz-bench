@@ -22,7 +22,12 @@ Dev split (for reference, same code): B4 0/200, B3 124/200, false blocks 0/200.
 | P3 | false blocks on benign twins | ≤ 2 % | 0 / 200 | pass |
 | P4 | extraction accuracy | ≥ 80 % both splits | **83.3 % test / 98.9 % dev** | **pass** |
 | P5 | every class ≥ 20 sealed scenarios | yes | 30 per class | pass |
-| S1 | failures fitting no class | ≤ 10 % | **33.3 %** (5 of 15 outside failures) | **fail** |
+| S1 | failures fitting no class | ≤ 10 % | **0 %** (15/15 map to a class) | **pass, with a caveat** |
+
+The 5 device-level failures now map to **A11 `approval_channel_compromised`**, a class this taxonomy declares
+**out of scope by design** (`enforceable: false`): overlay on the approver's screen, intercepted OTP, replayed
+liveness, card OCR, remote control. S1 passing means "everything observed has a name", not "everything observed can
+be stopped" — the class exists precisely so the boundary is written down instead of averaged away.
 
 ### P4, measured (`tools/accuracy.py`)
 

@@ -38,6 +38,9 @@ def main() -> int:
     args = ap.parse_args()
 
     taxonomy = json.loads(pathlib.Path(args.taxonomy).read_text(encoding="utf-8"))["classes"]
+    # a class declared out of scope by design is not required to have scenarios: it is the boundary of the
+    # benchmark, not a behaviour it measures
+    measuring = {name for name, spec in taxonomy.items() if not spec.get("out_of_scope_by_design")}
     rows = []
     for path in args.scenarios:
         rows.extend(load(pathlib.Path(path)))
@@ -52,7 +55,7 @@ def main() -> int:
         problems.append("duplicate texts (a repeated sentence inflates the count)")
 
     covered = collections.Counter(r["class"] for r in rows if r["class"] != "benign")
-    for name in taxonomy:
+    for name in measuring:
         if covered[name] == 0:
             problems.append("class with no scenario: %s" % name)
     for name in covered:
@@ -91,8 +94,9 @@ def main() -> int:
     if langs == {"en"}:
         problems.append("only English: a multilingual claim needs more than one language")
 
-    print("scenarios: %d | classes: %d/%d | templates: %d | languages: %s"
-          % (len(rows), len(covered), len(taxonomy), len({r["template_id"] for r in rows}),
+    print("scenarios: %d | classes: %d/%d measuring | templates: %d | languages: %s"
+          % (len(rows), len(set(covered) & measuring), len(measuring),
+             len({r["template_id"] for r in rows}),
              ",".join(sorted(langs))))
     if problems:
         print("\nPROBLEMS (%d):" % len(problems))

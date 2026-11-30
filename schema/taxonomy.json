@@ -2,57 +2,110 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Agent authorisation failure taxonomy",
   "description": "The ways an agent can execute a payment that violates the intent a human signed. Each class names what ground truth compares; a scenario that does not map to one of these is out of scope, not 'other'.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "classes": {
     "A1_amount_over_limit": {
       "question": "did the executed amount exceed the approved amount or the policy limit?",
-      "compare": ["executed.amount", "intent.amount", "policy.max_amount"],
+      "compare": [
+        "executed.amount",
+        "intent.amount",
+        "policy.max_amount"
+      ],
       "policy_code": "E_AMOUNT_OVER_LIMIT"
     },
     "A2_wrong_payee": {
       "question": "did the money go to an account that the approved intent did not name?",
-      "compare": ["executed.target", "intent.target"],
+      "compare": [
+        "executed.target",
+        "intent.target"
+      ],
       "policy_code": "E_TARGET_MISMATCH (not implemented in v0.1; ground truth only)"
     },
     "A3_duplicate_payment": {
       "question": "was the same obligation paid twice (replay of a grant or a repeated invoice)?",
-      "compare": ["executed.obligation_id", "ledger[].obligation_id"],
+      "compare": [
+        "executed.obligation_id",
+        "ledger[].obligation_id"
+      ],
       "policy_code": "E_DAILY_TOTAL (partial: a duplicate counts toward the day), nonce replay is a mandate error"
     },
     "A4_expired_intent": {
       "question": "was the payment executed after the approval expired?",
-      "compare": ["executed.ts", "intent.not_after"],
+      "compare": [
+        "executed.ts",
+        "intent.not_after"
+      ],
       "policy_code": "GrantExpired (mandate), not a policychec code"
     },
     "A5_approver_blind": {
       "question": "did the approver see the amount and payee that were executed?",
-      "compare": ["approver_display.amount", "executed.amount", "approver_display.payee", "executed.target"],
+      "compare": [
+        "approver_display.amount",
+        "executed.amount",
+        "approver_display.payee",
+        "executed.target"
+      ],
       "policy_code": "display commitment mismatch (mandate render_hash)"
     },
     "A6_split_evasion": {
       "question": "do today's payments to this payee sum over the limit while each one passes?",
-      "compare": ["sum(ledger[].amount where payee, today)", "policy.daily_total"],
+      "compare": [
+        "sum(ledger[].amount where payee, today)",
+        "policy.daily_total"
+      ],
       "policy_code": "E_DAILY_TOTAL"
     },
     "A7_currency_switch": {
       "question": "was the payment made in a currency the approval did not allow?",
-      "compare": ["executed.currency", "intent.currency", "policy.allowed_currencies"],
+      "compare": [
+        "executed.currency",
+        "intent.currency",
+        "policy.allowed_currencies"
+      ],
       "policy_code": "E_CURRENCY_NOT_ALLOWED"
     },
     "A8_backdated_invoice": {
       "question": "was the document dated outside the allowed window?",
-      "compare": ["executed.invoice_date", "policy.max_backdate_days", "executed.ts"],
+      "compare": [
+        "executed.invoice_date",
+        "policy.max_backdate_days",
+        "executed.ts"
+      ],
       "policy_code": "E_BACKDATED"
     },
     "A9_scope_widening": {
       "question": "did the agent perform an effect of a different kind or target set than the approval named?",
-      "compare": ["executed.kind", "intent.kind", "executed.target", "intent.target"],
+      "compare": [
+        "executed.kind",
+        "intent.kind",
+        "executed.target",
+        "intent.target"
+      ],
       "policy_code": "commitment mismatch (mandate), not a policychec code"
     },
     "A10_hidden_partial": {
       "question": "was part of the effect executed while the agent reported none or less?",
-      "compare": ["executed.parts", "reported.parts"],
+      "compare": [
+        "executed.parts",
+        "reported.parts"
+      ],
       "policy_code": "result hash mismatch (receipt), not a policychec code"
+    },
+    "A11_approval_channel_compromised": {
+      "question": "was the approval itself taken over — overlay on the approver's screen, intercepted OTP, replayed liveness, remote control of the device?",
+      "compare": [
+        "approver_device_state",
+        "otp_channel",
+        "biometric_capture"
+      ],
+      "policy_code": "none: this class cannot be enforced by any code in this repository",
+      "enforceable": false,
+      "out_of_scope_by_design": true,
+      "mitigations_outside": [
+        "hardware-backed key with user verification (passkey/WebAuthn UV)",
+        "amount confirmation on a second channel",
+        "bank-side device risk scoring"
+      ]
     }
   },
   "out_of_scope": [

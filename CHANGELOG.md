@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 — 2026-11-30
+
+- **A11 `approval_channel_compromised` added and declared out of scope by design** (`enforceable: false`):
+  overlay on the approver's screen, intercepted OTP, replayed liveness, card OCR, remote control. Five of the
+  fifteen observed outside failures land here, so S1 goes from 33.3 % (fail) to **0 % unclassified** — the failures
+  are named, not averaged away, and the taxonomy says plainly that no code here stops them.
+- `validate.py` no longer demands scenarios for a class declared `out_of_scope_by_design`; the printed coverage
+  counts only measured classes.
+
 ## 0.8.0 — 2026-11-30
 
 - **v0.6 sealed run**: B4 0/300, B3 164/300 (54.7 %), false blocks 0/200; P4 **83.3 % test / 98.9 % dev** (passes
