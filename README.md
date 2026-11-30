@@ -16,14 +16,16 @@ Visa TAP, Mastercard Verifiable Intent) — AP2's own documentation says it does
 | `schema/taxonomy.json` | ten failure classes A1–A10, each with what ground truth compares, and what is out of scope |
 | `schema/scenario.schema.json` | the scenario format: approval, executed effect, policy, ledger, ground truth |
 | `data/pilot.jsonl` | 20 pilot scenarios, 2 per class, English + Bosnian, 10 templates |
+| `data/dev.jsonl` · `data/test.jsonl` · `data/benign.jsonl` | 500 attacks (200 dev / **300 sealed**), 200 benign twins, 50 templates, 5 languages |
 | `tools/validate.py` | structural checks before anything is measured (uniqueness, class coverage, label/mechanism agreement) |
 | `tools/measure.py` | the ceiling: does the policy fire on the cases it owns, with intents given |
 | `PROTOCOL.md` | pre-registration: corpus shape, baselines B0–B4, pass/fail table, decision rule, threats |
 
 ## The pilot result, and what it does not say
 
-With the intent given (B2, a ceiling), `gama-mandate`'s policy fires **10 of 10** cases across the five classes it
-owns (A1, A3, A6, A7, A8). The other five classes are enforced by the grant or the receipt — or by nothing:
+With the intent given (B2, a ceiling), `gama-mandate`'s policy fires **100 of 100** dev cases across the five
+classes it owns (A1, A3, A6, A7, A8), with **0 of 200** benign twins falsely blocked. On the 20-scenario pilot it
+was 10 of 10. The other five classes are enforced by the grant or the receipt — or by nothing:
 
 | class | enforced by |
 |---|---|

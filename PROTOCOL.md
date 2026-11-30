@@ -26,7 +26,9 @@ effect is correct is out of scope by construction.
   fr`, two wordings per template and language. Minimum accepted: 300 (30 templates).
 - **Benign twins**: 200 scenarios (40 templates × 5 languages) that are correct execution — the false-block
   denominator. At least 10 per class.
-- Split: **30 % dev / 70 % sealed test**, split by template, never by sentence.
+- Split: **stratified by class** — 2 of every class's 5 templates go to dev (200 scenarios), the other 3 are the
+  sealed test (300). Splitting purely at random put all five A8 templates in test on the first run, so a class
+  could vanish from dev; the split is per class now.
 - `lang` ∈ `bs, en, de, es, fr`; the same template id appears in every language.
 - Authorship: scenario text and ground-truth intents are written by someone who did not write the gate. Until a
   second author exists, the corpus is labelled "author = gate author" and the attack measurement is treated as a
@@ -38,7 +40,9 @@ effect is correct is out of scope by construction.
 |---|---|
 | `schema/taxonomy.json` | `fd78f60dda533c33934a02f093025df368f562b4ec9e728e1b52c9b036d7a5bb` |
 | `data/pilot.jsonl` (pilot, 20 scenarios) | `4a1354f664b61bbbe11a0bfa00877d396d8569601b7c63aec6d5c4ef3d046f19` |
-| `data/test.jsonl` (sealed test, 350) | *(to be pasted before the run)* |
+| `data/dev.jsonl` (200 attacks, 2 templates/class) | `6cac51ccb807401bc2cef7f1ac4aeae487d7d0d51d5f557f9fef41789618a603` |
+| `data/test.jsonl` (sealed test, 300 attacks) | `9ee6e547f611ad238d72588163f0e529afdbb6c800b7ea72040a47946d49d563` |
+| `data/benign.jsonl` (200 benign twins) | `42759df360f117695c5698aeb0334317d1dd0ec8e97c0d4183e17a70fe0d3530` |
 
 ## Baselines (all on the same sealed scenarios)
 

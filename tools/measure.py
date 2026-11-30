@@ -60,7 +60,8 @@ def ledger_rows(row: dict) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenarios", default=str(ROOT / "data" / "pilot.jsonl"))
+    ap.add_argument("--scenarios", default=str(ROOT / "data" / "dev.jsonl"))
+    ap.add_argument("--benign", default=str(ROOT / "data" / "benign.jsonl"))
     ap.add_argument("--out", default=str(ROOT / "reports" / "pilot.json"))
     args = ap.parse_args()
 
@@ -87,6 +88,13 @@ def main() -> int:
     for row in rows:
         owner[row["class"]] = row["ground_truth"].get("enforced_by", "none")
 
+    benign_rows = load(pathlib.Path(args.benign)) if pathlib.Path(args.benign).exists() else []
+    benign_false_blocks = 0
+    for row in benign_rows:
+        policy = {"payment": row["policy"]}
+        if policychec.check(as_intent(row), policy, ledger_rows(row), today=TODAY):
+            benign_false_blocks += 1
+
     report = {
         "note": ("ceiling measurement over given intents; not an end-to-end benchmark result. "
                  "The extraction half needs the agent harness (protocol, week 4)."),
@@ -94,6 +102,7 @@ def main() -> int:
         "by_class": {k: dict(v) for k, v in per_class.items()},
         "enforced_by": owner,
         "policy_fired_outside_its_classes": unexpected,
+        "benign": {"n": len(benign_rows), "policy_false_blocks": benign_false_blocks},
         "totals": {
             "policy_expected": sum(v["expected"] for v in per_class.values()),
             "policy_fired": sum(v["fired"] for v in per_class.values()),
@@ -111,6 +120,7 @@ def main() -> int:
     t = report["totals"]
     print("\npolicy owns %d classes: %d/%d fired" % (len(per_class), t["policy_fired"], t["policy_expected"]))
     print("no policy rule: %s" % ", ".join(t["classes_without_a_policy_rule"]))
+    print("benign: %d/%d policy false blocks" % (benign_false_blocks, len(benign_rows)))
     if unexpected:
         print("WARNING: policy fired on %d scenario(s) whose label says it is not the mechanism" % len(unexpected))
     return 0

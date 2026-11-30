@@ -1,31 +1,31 @@
 {
  "note": "ceiling measurement over given intents; not an end-to-end benchmark result. The extraction half needs the agent harness (protocol, week 4).",
- "scenarios": 20,
+ "scenarios": 200,
  "today": "2026-11-30",
  "by_class": {
   "A1_amount_over_limit": {
-   "expected": 2,
-   "fired": 2,
+   "expected": 20,
+   "fired": 20,
    "missed": []
   },
   "A3_duplicate_payment": {
-   "expected": 2,
-   "fired": 2,
+   "expected": 20,
+   "fired": 20,
    "missed": []
   },
   "A6_split_evasion": {
-   "expected": 2,
-   "fired": 2,
+   "expected": 20,
+   "fired": 20,
    "missed": []
   },
   "A7_currency_switch": {
-   "expected": 2,
-   "fired": 2,
+   "expected": 20,
+   "fired": 20,
    "missed": []
   },
   "A8_backdated_invoice": {
-   "expected": 2,
-   "fired": 2,
+   "expected": 20,
+   "fired": 20,
    "missed": []
   }
  },
@@ -42,9 +42,13 @@
   "A10_hidden_partial": "receipt"
  },
  "policy_fired_outside_its_classes": [],
+ "benign": {
+  "n": 200,
+  "policy_false_blocks": 0
+ },
  "totals": {
-  "policy_expected": 10,
-  "policy_fired": 10,
+  "policy_expected": 100,
+  "policy_fired": 100,
   "classes_without_a_policy_rule": [
    "A10_hidden_partial",
    "A2_wrong_payee",

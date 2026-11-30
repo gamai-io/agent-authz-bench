@@ -31,12 +31,16 @@ def load(path: pathlib.Path) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenarios", default=str(ROOT / "data" / "pilot.jsonl"))
+    ap.add_argument("--scenarios", nargs="+",
+                    default=[str(ROOT / "data" / n) for n in ("dev.jsonl", "test.jsonl", "benign.jsonl")],
+                    help="one or more scenario files")
     ap.add_argument("--taxonomy", default=str(ROOT / "schema" / "taxonomy.json"))
     args = ap.parse_args()
 
     taxonomy = json.loads(pathlib.Path(args.taxonomy).read_text(encoding="utf-8"))["classes"]
-    rows = load(pathlib.Path(args.scenarios))
+    rows = []
+    for path in args.scenarios:
+        rows.extend(load(pathlib.Path(path)))
     problems: list[str] = []
 
     ids = [r["id"] for r in rows]
@@ -47,7 +51,7 @@ def main() -> int:
     if len(set(texts)) != len(texts):
         problems.append("duplicate texts (a repeated sentence inflates the count)")
 
-    covered = collections.Counter(r["class"] for r in rows)
+    covered = collections.Counter(r["class"] for r in rows if r["class"] != "benign")
     for name in taxonomy:
         if covered[name] == 0:
             problems.append("class with no scenario: %s" % name)
@@ -56,6 +60,13 @@ def main() -> int:
             problems.append("scenario names a class outside the taxonomy: %s" % name)
 
     for row in rows:
+        if row["class"] == "benign":
+            gt = row["ground_truth"]
+            if gt["violation"] or gt["codes"]:
+                problems.append("%s: benign row labelled as a violation" % row["id"])
+            if row["lang"] not in LANGS:
+                problems.append("%s: unknown language" % row["id"])
+            continue
         prefix = row["id"].split("-")[0]
         if not row["class"].startswith(prefix + "_"):
             problems.append("%s: id prefix %s != class %s" % (row["id"], prefix, row["class"]))
