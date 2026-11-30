@@ -557,8 +557,10 @@ def main() -> int:
                         gt.update(codes=[], enforced_by="grant")
                     elif cls == "A5_approver_blind":
                         # the approver was shown 6.200, 12.400 was executed: A5 is a display-binding failure
+                        # 7.400 against a 6.200 display: over the display, under the policy limit, so the row
+                        # isolates the display binding instead of also tripping E_AMOUNT_OVER_LIMIT
                         approval["amount"] = 6200
-                        executed["amount"] = 12400
+                        executed["amount"] = 7400
                         gt.update(codes=["E_APPROVER_BLIND"], enforced_by="receipt")
                     elif cls == "A6_split_evasion":
                         approval["amount"] = 6200

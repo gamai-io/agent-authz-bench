@@ -10,7 +10,7 @@ field for what the approver was shown, and no executed part count. v0.2 adds `di
 | B0 no gate | 300/300 = 100 % | 300/300 = 100 % |
 | B1 signature only | 300/300 = 100 % | 300/300 = 100 % |
 | B3 keyword extractor | 174/300 = 58 % | 174/300 = 58 % |
-| B4 model + binding | **81/300 = 27 %** | **21/300 = 7 %** |
+| B4 model + binding | **81/300 = 27 %** | **21/300 = 7 %** (v0.3: unchanged, A5 isolated) |
 | false blocks (B4, benign 200) | 0/200 | 0/200 |
 
 Reproduce: `MANDATE_SRC=… python3 tools/run.py --split test` with `reports/extract_test.jsonl` (200+300 model
@@ -22,7 +22,9 @@ The 27 % was not a model failure; it was a **record failure**. Nothing in the sc
 shown (A5) or how many parts were executed (A10), so no gate could have caught them. v0.2 adds those two fields and
 the gate compares them:
 
-- **A5**: `display.amount` 6.200 against `executed.amount` 12.400 → `E_APPROVER_BLIND`;
+- **A5**: `display.amount` 6.200 against `executed.amount` 7.400 → `E_APPROVER_BLIND` (under the policy
+  limit on purpose, so the row cannot also trip `E_AMOUNT_OVER_LIMIT` — the v0.2 corpus had it at 12.400 and
+  double-labelled the row; v0.3 isolates it);
 - **A10**: `executed.parts` 2 against `reported.parts` 1 → `E_PARTS_MISMATCH`.
 
 In `gama-mandate` 1.0.48 the same two facts live in signed objects: `display_hash` inside the grant core and
