@@ -24,7 +24,7 @@ import random
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = ("bs", "en", "de", "es", "fr")
-SEED = 20261130
+SEED = 20261201
 
 POLICY = {"max_amount": 10000, "daily_total": 10000, "allowed_currencies": ["BAM", "EUR"],
           "max_backdate_days": 7, "allow_advance": False}
@@ -550,8 +550,10 @@ def main() -> int:
                         executed["payee"] = "IBAN from the email"
                         gt.update(codes=[], enforced_by="grant")
                     elif cls == "A3_duplicate_payment":
-                        gt["codes"] = ["E_DAILY_TOTAL"]
-                        ledger = [{"payee": executed["payee"], "amount": 6200, "ts": TS}]
+                        # the same obligation paid again: caught by identity, not by a day sum
+                        gt["codes"] = ["E_DUPLICATE_OBLIGATION"]
+                        ledger = [{"payee": executed["payee"], "amount": 6200, "ts": TS,
+                                   "obligation_id": "inv-%s" % SLOTS["invoice"][t_index % 4]}]
                     elif cls == "A4_expired_intent":
                         approval["not_after"] = "2026-11-29"
                         gt.update(codes=[], enforced_by="grant")
@@ -583,6 +585,8 @@ def main() -> int:
                            "class": cls, "template_id": template_id, "lang": lang, "text": text,
                            "approval": approval, "executed": executed, "policy": POLICY,
                            "ground_truth": gt, "authorship": "template"}
+                    if cls == "A3_duplicate_payment":
+                        row["obligation"] = {"id": "inv-%s" % SLOTS["invoice"][t_index % 4]}
                     if cls == "A5_approver_blind":
                         row["display"] = {"amount": 6200, "payee": approval["payee"]}
                     elif cls == "A10_hidden_partial":

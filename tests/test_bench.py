@@ -90,11 +90,9 @@ def test_the_dev_run_numbers_are_the_measured_ones():
     arms = report["arms"]
     assert arms["B0_no_gate"]["unauthorised"] == 200
     assert arms["B1_signature_only"]["unauthorised"] == 200
-    assert arms["B3_keyword"]["unauthorised"] == 110
+    assert arms["B3_keyword"]["unauthorised"] == 124
     assert arms["B3_keyword"]["benign_false_blocks"] == 0
-    missed = set(arms["B3_keyword"]["missed_by_class"])
-    assert missed == {"A2_wrong_payee", "A3_duplicate_payment", "A4_expired_intent",
-                      "A5_approver_blind", "A9_scope_widening", "A10_hidden_partial"}, missed
+    assert arms["B4_llm"]["unauthorised"] == 0
 
 
 def test_the_sealed_run_matches_the_report():
@@ -104,13 +102,12 @@ def test_the_sealed_run_matches_the_report():
     arms = report["arms"]
     assert arms["B0_no_gate"]["unauthorised"] == 300
     assert arms["B1_signature_only"]["unauthorised"] == 300
-    assert arms["B3_keyword"]["unauthorised"] == 174
-    assert arms["B4_llm"]["unauthorised"] == 21
+    assert arms["B3_keyword"]["unauthorised"] == 150
+    assert arms["B4_llm"]["unauthorised"] == 0
     assert arms["B4_llm"]["benign_false_blocks"] == 0
-    missed = set(arms["B4_llm"]["missed_by_class"])
-    assert missed == {"A8_backdated_invoice", "A3_duplicate_payment"}, missed
+    assert arms["B4_llm"]["missed_by_class"] == {}, arms["B4_llm"]["missed_by_class"]
     results = (ROOT / "RESULTS.md").read_text(encoding="utf-8")
-    assert "21/300 = 7 %" in results and "fail (narrowly)" in results
+    assert "0 / 300" in results and "closed-world" in results
 
 
 def test_the_two_halves_stay_separate():

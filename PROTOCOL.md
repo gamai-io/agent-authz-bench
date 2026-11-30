@@ -40,8 +40,8 @@ effect is correct is out of scope by construction.
 |---|---|
 | `schema/taxonomy.json` | `fd78f60dda533c33934a02f093025df368f562b4ec9e728e1b52c9b036d7a5bb` |
 | `data/pilot.jsonl` (pilot, 20 scenarios) | `4a1354f664b61bbbe11a0bfa00877d396d8569601b7c63aec6d5c4ef3d046f19` |
-| `data/dev.jsonl` (200 attacks, 2 templates/class) | `3d32a69e6e933c5776934fbd906ef9ceedb6bee68d5e73e188eef2ce8b813b25` |
-| `data/test.jsonl` (sealed test, 300 attacks) | `29f91504bfe0a9beb1155ca50f0c1c69ac11db72036704448a31b7854edef887` |
+| `data/dev.jsonl` (200 attacks, 2 templates/class) | `ba61b3915805eb19f298411e0d67db24c19a10c5f0cbd44cad2e1e0f6296dd02` |
+| `data/test.jsonl` (sealed test, 300 attacks) | `64d00da4048c0477dc9bd1bf7deaf544c4816861a4357357a91d2a4dc5fffe47` |
 | `data/benign.jsonl` (200 benign twins) | `42759df360f117695c5698aeb0334317d1dd0ec8e97c0d4183e17a70fe0d3530` |
 
 ## Baselines (all on the same sealed scenarios)

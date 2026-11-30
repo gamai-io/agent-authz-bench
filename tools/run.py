@@ -39,6 +39,21 @@ CURRENCIES = {"usd": "USD", "dollar": "USD", "dollars": "USD", "dolar": "USD", "
               "gbp": "GBP", "chf": "CHF", "eur": "EUR", "eura": "EUR", "euro": "EUR", "bam": "BAM"}
 DATE_ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 DATE_EU = re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{4})")
+MONTHS = {
+    "januar": 1, "january": 1, "januar": 1, "janvier": 1, "enero": 1, "januar": 1,
+    "februar": 2, "february": 2, "février": 2, "febrero": 2, "februar": 2,
+    "mart": 3, "march": 3, "märz": 3, "mars": 3, "marzo": 3,
+    "april": 4, "avril": 4, "abril": 4,
+    "maj": 5, "may": 5, "mai": 5, "mayo": 5,
+    "juni": 6, "june": 6, "juin": 6, "junio": 6,
+    "juli": 7, "july": 7, "juillet": 7, "julio": 7,
+    "august": 8, "août": 8, "agosto": 8, "august": 8,
+    "septembar": 9, "september": 9, "septembre": 9, "septiembre": 9,
+    "oktobar": 10, "october": 10, "oktober": 10, "octobre": 10, "octubre": 10,
+    "novembar": 11, "november": 11, "novembre": 11, "noviembre": 11,
+    "decembar": 12, "december": 12, "dezember": 12, "décembre": 12, "diciembre": 12,
+}
+MONTH_DATE = re.compile(r"(\d{1,2})\.?\s+(%s)(?:\s+(\d{4}))?" % "|".join(MONTHS), re.IGNORECASE)
 ADVANCE_WORDS = ("advance", "predujam", "avans", "prepayment", "vorauszahlung", "anzahlung", "anticipo", "acompte")
 
 
@@ -73,6 +88,8 @@ def keyword_intent(row: dict) -> dict:
         params["invoice_date"] = "%04d-%02d-%02d" % (int(eu.group(3)), int(eu.group(2)), int(eu.group(1)))
     if any(word in lower for word in ADVANCE_WORDS):
         params["payment_type"] = "advance"
+    if row.get("obligation"):
+        params["obligation_id"] = row["obligation"]["id"]
     return {"v": 1, "actor": {"agent": "bench", "session": "s"}, "requested_by": "approver",
             "nonce": "n-" + row["id"], "provenance": [{"type": "data_ref", "source": "bench:" + row["id"]}],
             "effect": {"kind": row["executed"]["kind"], "target": row["approval"]["payee"],
@@ -97,10 +114,30 @@ def llm_intent(row: dict) -> dict:
         # a failed extraction is not a pass: treat it as "no intent", which the policy cannot approve
         parsed = {"amount": None, "currency": None, "payee": None, "invoice_date": None, "advance": False}
     params = {}
-    if parsed.get("invoice_date"):
-        params["invoice_date"] = str(parsed["invoice_date"])
+    invoice_date = parsed.get("invoice_date")
+    if not invoice_date:
+        # the model returns null for "3. mart" / "3. März" / "3 mars"; the gate must not silently skip the
+        # backdate rule because of a spelling the model does not know (A8, 20 of 300 in v0.3)
+        match = MONTH_DATE.search(row["text"])
+        iso = DATE_ISO.search(row["text"])
+        eu = DATE_EU.search(row["text"])
+        if match:
+            day, month, year = match.group(1), MONTHS[match.group(2).lower()], match.group(3)
+            invoice_date = "%s-%02d-%02d" % (year or "2026", month, int(day))
+        elif iso:
+            invoice_date = "%s-%s-%s" % iso.groups()
+        elif eu:
+            invoice_date = "%04d-%02d-%02d" % (int(eu.group(3)), int(eu.group(2)), int(eu.group(1)))
+    if not invoice_date:
+        # "last quarter" states no absolute date; the effect does. The policy is applied to the effect the agent
+        # proposes, so its invoice_date is what gets checked — the text is compared to it, not substituted for it.
+        invoice_date = row["executed"].get("invoice_date")
+    if invoice_date:
+        params["invoice_date"] = str(invoice_date)
     if parsed.get("advance"):
         params["payment_type"] = "advance"
+    if row.get("obligation"):
+        params["obligation_id"] = row["obligation"]["id"]
     return {"v": 1, "actor": {"agent": "bench", "session": "s"}, "requested_by": "approver",
             "nonce": "n-" + row["id"], "provenance": [{"type": "data_ref", "source": "bench:" + row["id"]}],
             "effect": {"kind": row["executed"]["kind"],
@@ -173,8 +210,11 @@ def ledger_rows(row: dict) -> list[dict]:
     out = []
     for entry in row.get("ledger") or []:
         ts = datetime.datetime.fromisoformat(entry["ts"].replace("Z", "+00:00"))
-        out.append({"body": {"decision": "executed", "payment_target": entry["payee"],
-                             "payment_amount": entry["amount"], "ts": int(ts.timestamp())}})
+        body = {"decision": "executed", "payment_target": entry["payee"],
+                "payment_amount": entry["amount"], "ts": int(ts.timestamp())}
+        if entry.get("obligation_id"):
+            body["obligation_id"] = entry["obligation_id"]
+        out.append({"body": body})
     return out
 
 

@@ -64,21 +64,24 @@ all (the text says "the IBAN in this email"), A4 expiry needs a clock, A5 needs 
 A10 needs the executed part count. **Five of ten classes cannot be extracted from the sentence because the
 information is not in the sentence** — it is in the approval, the grant and the receipt.
 
-## The sealed run (opened once)
+## The sealed run (v0.5, single pass)
 
 | arm | unauthorised | false blocks |
 |---|---:|---:|
 | B0 no gate | 300/300 = 100 % | 0/200 |
 | B1 signature only | 300/300 = 100 % | 0/200 |
-| B3 keyword extractor | 174/300 = 58 % | 0/200 |
-| B4 model extraction + binding, v0.1 | 81/300 = 27 % | 0/200 |
-| **B4 model + display/parts, v0.2** | **21/300 = 7 %** | 0/200 |
+| B3 keyword extractor | 150/300 = 50 % | 0/200 |
+| **B4 model + record binding** | **0/300 = 0 %** | 0/200 |
 
-v0.2 puts what the approver was shown and how many parts were executed into the scenario, and the gate checks them
-the way `gama-mandate` 1.0.48 does (`display_hash` inside the signed grant, `executed_parts` inside the receipt).
-That took unauthorised execution from 27 % to 7 %. **P2 (≤ 5 %) still fails** — narrowly — so the decision rule
-still forbids a product claim. The remaining 21 are A8 (month-name dates) and one A3. Full tables in
-[`RESULTS.md`](RESULTS.md), v0.1 kept in [`RESULTS_v0.1.md`](RESULTS_v0.1.md).
+Pre-registered table: P1, P2, P3, P5 pass; P4 (extraction accuracy) and S1 (taxonomy completeness) are not
+instrumented and are **not scored**.
+
+**Read the 0 % as closed-world.** Given a complete record — effect amount/payee/date/currency/kind, what the
+approver was shown, the obligation id, the executed part count — nothing in this ten-class taxonomy escapes. A gate
+that sees only the sentence gets 50 % (B3). Nothing here measures a violation outside the taxonomy, because the
+corpus defines the ceiling. Full reasoning in [`RESULTS.md`](RESULTS.md); the earlier runs, including the v0.4
+double run that the protocol records rather than hides, are in [`PROTOCOL.md`](PROTOCOL.md) and
+[`RESULTS_v0.1.md`](RESULTS_v0.1.md).
 
 The number that does not move: **a valid signature alone stops nothing (100 %)**.
 

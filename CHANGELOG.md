@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 — 2026-11-30
+
+- **v0.5 sealed run, single pass**: B4 **0/300** unauthorised, 0/200 false blocks; B3 keyword 150/300; B0 and B1
+  100 %. P1, P2, P3, P5 pass; P4 and S1 not instrumented, so not scored.
+- A3 now uses `obligation_id` (mandate 1.0.49, `E_DUPLICATE_OBLIGATION`) instead of a day sum, and A8 has a
+  month-name/ISO/EU date fallback plus the effect's own `invoice_date` when the text says only "last quarter".
+- **Disclosed protocol breach**: the v0.4 sealed set was run twice (20/300 before the date fix, 0/300 after). That
+  number cannot be called sealed; v0.5 re-seeds the corpus and is run once. Both are recorded in `PROTOCOL.md`.
+- `RESULTS.md` explains why 0 % is closed-world and what would bound it (P4, S1, independent author, real agent loop).
+
 ## 0.5.0 — 2026-11-30
 
 - **v0.2 corpus**: `display` (what the approver saw) and `executed.parts`/`reported.parts` are now part of the
