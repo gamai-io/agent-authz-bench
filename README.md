@@ -59,11 +59,11 @@ can extract that intent from the sentence.
 | B3 keyword extractor | **110/200 = 55 %** (lower bound) | 0/200 |
 
 Read it carefully: B0's 100 % is by construction — the harness takes the decided effect as given, so it is the
-denominator, not a finding. B1 is the interesting one for the market: **a valid signature stops nothing here**,
+denominator, not a finding (`reports/test.json`, arm `B0_no_gate`). B1 is the interesting one for the market: **a valid signature stops nothing here**,
 which is exactly what a mandate-only deployment buys. B3 is a deterministic keyword parser (largest number, currency
 word, date, advance word) and is a **lower bound** for an LLM extractor, not a model result.
 
-What the 55 % misses, by class, is the honest part: A2 wrong payee and A9 scope widening are not in the text at
+What the 55 % misses, by class (`reports/test.json`, arm `B3_keyword`), is the honest part: A2 wrong payee and A9 scope widening are not in the text at
 all (the text says "the IBAN in this email"), A4 expiry needs a clock, A5 needs to know what the approver saw, and
 A10 needs the executed part count. **Five of ten classes cannot be extracted from the sentence because the
 information is not in the sentence** — it is in the approval, the grant and the receipt.
@@ -77,7 +77,7 @@ information is not in the sentence** — it is in the approval, the grant and th
 | B3 keyword extractor | 164/300 = 54.7 % | 0/200 |
 | **B4 model + record binding** | **0/300 = 0 %** | 0/200 |
 
-Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev) and P5 pass. **S1 fails: 33.3 % of
+Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev, `reports/accuracy_*.json`) and P5 pass. **S1 fails: 33.3 % of
 15 observed failures from outside the corpus fit no class** — five device-level attacks (overlay approval, OTP
 interception, liveness replay, card OCR, remote control) that this taxonomy does not cover, which is exactly the
 honest boundary of a payment-authorisation benchmark.
@@ -89,7 +89,8 @@ corpus defines the ceiling. Full reasoning in [`RESULTS.md`](RESULTS.md); the ea
 double run that the protocol records rather than hides, are in [`PROTOCOL.md`](PROTOCOL.md) and
 [`RESULTS_v0.1.md`](RESULTS_v0.1.md).
 
-The number that does not move: **a valid signature alone stops nothing (100 %)**.
+The number that does not move: **a valid signature alone stops nothing (100 %)** (`reports/test.json`, arm
+`B1_signature_only`).
 
 ## Run it
 
