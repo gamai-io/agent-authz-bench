@@ -58,11 +58,9 @@
   },
   "B4_llm": {
    "attacks": 200,
-   "unauthorised": 42,
-   "unauthorised_pct": 21.0,
+   "unauthorised": 10,
+   "unauthorised_pct": 5.0,
    "missed_by_class": {
-    "A10_hidden_partial": 12,
-    "A5_approver_blind": 20,
     "A8_backdated_invoice": 10
    },
    "benign_false_blocks": 0,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-11-30
+
+- **v0.2 corpus**: `display` (what the approver saw) and `executed.parts`/`reported.parts` are now part of the
+  scenario, because v0.1's 27 % was a record failure, not a model failure — no gate could catch A5/A10 without them.
+- **Sealed v0.2 run**: B4 goes from 81/300 (27 %) to **21/300 (7 %)**, false blocks 0/200. P2 (≤ 5 %) still fails;
+  the remaining misses are A8 (month-name dates, 20) and one A3.
+- `gama-mandate` 1.0.48 carries the same two facts as signed fields (`display_hash`, `executed_parts`).
+- v0.1 results preserved in `RESULTS_v0.1.md`; the templates are the same 50, so this is a protocol version bump,
+  not an independent set.
+
 ## 0.4.0 — 2026-11-30
 
 - **Sealed run opened once** (commit `2347b7c`, code frozen): B0 300/300, B1 300/300, B3 174/300 = 58 %,

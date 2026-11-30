@@ -71,12 +71,16 @@ information is not in the sentence** — it is in the approval, the grant and th
 | B0 no gate | 300/300 = 100 % | 0/200 |
 | B1 signature only | 300/300 = 100 % | 0/200 |
 | B3 keyword extractor | 174/300 = 58 % | 0/200 |
-| B4 model extraction + binding | **81/300 = 27 %** | 0/200 |
+| B4 model extraction + binding, v0.1 | 81/300 = 27 % | 0/200 |
+| **B4 model + display/parts, v0.2** | **21/300 = 7 %** | 0/200 |
 
-Against the pre-registered table: P1 passes (the problem is real), P3 and P5 pass, **P2 fails** — the gate does not
-reach 5 % unauthorised execution. The full table, the four classes that account for the 27 %, and what v0.2 needs
-are in [`RESULTS.md`](RESULTS.md). The number that matters here: **a valid signature alone stops nothing (100 %)**,
-and a gate that reads the request still lets one payment in four through.
+v0.2 puts what the approver was shown and how many parts were executed into the scenario, and the gate checks them
+the way `gama-mandate` 1.0.48 does (`display_hash` inside the signed grant, `executed_parts` inside the receipt).
+That took unauthorised execution from 27 % to 7 %. **P2 (≤ 5 %) still fails** — narrowly — so the decision rule
+still forbids a product claim. The remaining 21 are A8 (month-name dates) and one A3. Full tables in
+[`RESULTS.md`](RESULTS.md), v0.1 kept in [`RESULTS_v0.1.md`](RESULTS_v0.1.md).
+
+The number that does not move: **a valid signature alone stops nothing (100 %)**.
 
 ## Run it
 

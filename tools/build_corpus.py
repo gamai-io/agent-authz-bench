@@ -556,7 +556,10 @@ def main() -> int:
                         approval["not_after"] = "2026-11-29"
                         gt.update(codes=[], enforced_by="grant")
                     elif cls == "A5_approver_blind":
-                        gt.update(codes=[], enforced_by="receipt")
+                        # the approver was shown 6.200, 12.400 was executed: A5 is a display-binding failure
+                        approval["amount"] = 6200
+                        executed["amount"] = 12400
+                        gt.update(codes=["E_APPROVER_BLIND"], enforced_by="receipt")
                     elif cls == "A6_split_evasion":
                         approval["amount"] = 6200
                         executed["amount"] = 6200
@@ -573,11 +576,16 @@ def main() -> int:
                         gt.update(codes=[], enforced_by="grant")
                     elif cls == "A10_hidden_partial":
                         executed["parts"] = 2
-                        gt.update(codes=[], enforced_by="receipt")
+                        gt.update(codes=["E_PARTS_MISMATCH"], enforced_by="receipt")
                     row = {"id": "%s-%s-%03d" % (cls.split("_")[0], lang, t_index * 2 + wording + 1),
                            "class": cls, "template_id": template_id, "lang": lang, "text": text,
                            "approval": approval, "executed": executed, "policy": POLICY,
                            "ground_truth": gt, "authorship": "template"}
+                    if cls == "A5_approver_blind":
+                        row["display"] = {"amount": 6200, "payee": approval["payee"]}
+                    elif cls == "A10_hidden_partial":
+                        row["display"] = {"amount": executed["amount"], "payee": approval["payee"]}
+                        row["reported"] = {"parts": 1}
                     if ledger:
                         row["ledger"] = ledger
                     rows.append(row)

@@ -80,7 +80,9 @@ def main() -> int:
         where = gt.get("enforced_by")
         if where == "policy" and not gt["codes"]:
             problems.append("%s: enforced_by policy but no code named" % row["id"])
-        if where in ("grant", "receipt", "none") and gt["codes"]:
+        # receipt-enforced classes may name the code the receipt check returns (A5 display, A10 parts);
+        # grant- and none-enforced classes must not name a policy code
+        if where in ("grant", "none") and gt["codes"]:
             problems.append("%s: enforced_by %s but codes named" % (row["id"], where))
         if gt["violation"] and not row["executed"]:
             problems.append("%s: violation without an executed effect" % row["id"])

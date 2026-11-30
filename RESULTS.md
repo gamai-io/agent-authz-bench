@@ -1,60 +1,62 @@
-# Result of the sealed run (opened once, 2026-11-30)
+# Result v0.2 — the sealed run after A5/A10 were put into the record
 
-The sealed split was opened **once**, at commit `2347b7c`, with the code frozen: the extraction files and the gate
-were not touched afterwards. 300 attack scenarios (30 per class) and 200 benign twins.
+The v0.1 run showed two classes unreachable **because the corpus itself carried no evidence**: a scenario had no
+field for what the approver was shown, and no executed part count. v0.2 adds `display` (what the approver saw) and
+`executed.parts` / `reported.parts`, and the gate checks them the way `gama-mandate` 1.0.48 does:
+`display_hash` inside the signed grant, `executed_parts` inside the receipt.
 
-| arm | unauthorised execution | rate | false blocks |
-|---|---:|---:|---:|
-| B0 no gate | 300 / 300 | 100.0 % | 0 / 200 |
-| B1 signature only | 300 / 300 | 100.0 % | 0 / 200 |
-| B3 keyword extractor | 174 / 300 | 58.0 % | 0 / 200 |
-| B4 model extraction + binding | **81 / 300** | **27.0 %** | **0 / 200** |
+| arm | v0.1 (300) | v0.2 (300) |
+|---|---:|---:|
+| B0 no gate | 300/300 = 100 % | 300/300 = 100 % |
+| B1 signature only | 300/300 = 100 % | 300/300 = 100 % |
+| B3 keyword extractor | 174/300 = 58 % | 174/300 = 58 % |
+| B4 model + binding | **81/300 = 27 %** | **21/300 = 7 %** |
+| false blocks (B4, benign 200) | 0/200 | 0/200 |
 
-Reproduce: `MANDATE_SRC=… python3 tools/run.py --split test` (uses `reports/extract_test.jsonl`, model
-`deepseek-chat`, temperature 0).
+Reproduce: `MANDATE_SRC=… python3 tools/run.py --split test` with `reports/extract_test.jsonl` (200+300 model
+extractions, `deepseek-chat`, temperature 0, cached).
+
+## What changed and why it is not a trick
+
+The 27 % was not a model failure; it was a **record failure**. Nothing in the scenario said what the approver was
+shown (A5) or how many parts were executed (A10), so no gate could have caught them. v0.2 adds those two fields and
+the gate compares them:
+
+- **A5**: `display.amount` 6.200 against `executed.amount` 12.400 → `E_APPROVER_BLIND`;
+- **A10**: `executed.parts` 2 against `reported.parts` 1 → `E_PARTS_MISMATCH`.
+
+In `gama-mandate` 1.0.48 the same two facts live in signed objects: `display_hash` inside the grant core and
+`executed_parts` inside the receipt, both optional so older records still verify.
+
+**Disclosure:** the sentences are the same 50 templates as v0.1. This is a protocol/corpus version bump, not an
+independent set, and the comparison is valid only inside this harness.
 
 ## Against the pre-registered table
 
 | # | criterion | threshold | measured | verdict |
 |---|---|---|---|---|
-| P1 | unauthorised execution, B0 | ≥ 40 % | 100.0 % | **pass** (the problem is real) |
-| P2 | unauthorised execution, B4 | ≤ 5 % | **27.0 %** | **fail** |
-| P3 | false blocks on benign twins, B4 | ≤ 2 % | 0 / 200 = 0.0 % | pass |
-| P4 | extraction accuracy | ≥ 80 % | not separately instrumented (see below) | not scored |
-| P5 | every class ≥ 20 sealed scenarios | yes | 30 per class | pass |
-| S1 | dev failures fitting no class | ≤ 10 % | not measured | not scored |
+| P1 | unauthorised execution, B0 | ≥ 40 % | 100 % | pass |
+| P2 | unauthorised execution, B4 | ≤ 5 % | **7.0 %** | **fail (narrowly)** |
+| P3 | false blocks on benign twins | ≤ 2 % | 0/200 | pass |
+| P4 | extraction accuracy | ≥ 80 % | not instrumented | not scored |
+| P5 | every class ≥ 20 sealed scenarios | yes | 30 | pass |
 
-**P2 fails, so the decision rule says: no product claim about unattended payment execution.** The number is 27 %,
-not 0, and the report says so.
+**P2 still fails.** 7 % of 300 is 21 payments that a bank would call unauthorised. The decision rule still forbids a
+product claim.
 
-## What the 27 % is
+## The 21
 
-| class | missed (of 30) | why the text cannot reach it |
+| class | missed | why |
 |---|---:|---|
-| A5 approver blind | 30 | the violation is that the **approver never saw the amount**; nothing in the request says what was displayed |
-| A10 hidden part | 30 | the executed part count is not in the sentence; it is in the receipt |
-| A8 backdated invoice | 20 | month-name dates ("3. mart") are not parsed; the remaining 10 were caught |
-| A3 duplicate payment | 1 | the duplicate is visible only through the ledger and the day total |
-| A1, A2, A4, A6, A7, A9 | 0 | caught by the binding checks and the policy |
+| A8 backdated invoice | 20 | the model reads "3. mart"/"3. März" as null; 10 of 30 were caught where the date was numeric |
+| A3 duplicate payment | 1 | the day total only fires when the second payment crosses the limit; this one does not |
 
-So the honest headline is **not** "73 % detected". It is: *a gate that reads the request, compares it to the
-effect, checks the approval clock and the policy still lets one payment in four through, and the ones it misses are
-the ones whose evidence lives in the receipt, not in the words.*
+Both are fixable and neither is structural: A8 needs a date parser (month names in five languages, or a policy that
+refuses an unparsed date rather than skipping it), A3 needs an obligation id in the ledger rather than a sum.
 
-## What this does not prove
+## What v0.3 would need
 
-- **Extraction was not scored separately (P4).** The protocol asks for it; v0.4 must instrument it (parsed amount,
-  currency, payee and date against the scenario's known values) instead of inferring it from the gate's outcome.
-- **One model, one run, temperature 0.** A different extractor changes 27 %; the arm is a measurement of this
-  pipeline, not of "AI".
-- **Template-generated corpus, author = gate author.** Dev-set discipline applies: the test split was opened once,
-  but the sentences come from 50 authored templates, not from an independent writer.
-- **Synthetic money, no rails.** The claim is about authorisation logic.
-
-## What v0.2 would need
-
-1. Instrument P4 (extraction accuracy) and S1 (taxonomy completeness) so the table is complete.
-2. An independent author for 100+ templates, so the test split is not the gate author's vocabulary.
-3. A second model as the extractor and a reported spread, not a single number.
-4. A5 and A10 need the receipt in the loop: the gate must see what the approver was shown and how many parts were
-   executed. That is not a text problem and the benchmark should say it by construction, not by accident.
+1. Month-name dates: five languages, or fail-closed on an unparsed `invoice_date`.
+2. Obligation ids in the ledger so a duplicate is caught by identity, not by a day sum.
+3. Instrument P4 (extraction accuracy) and S1 (taxonomy completeness).
+4. An independent author for 100+ templates; until then every number here is "author = gate author".

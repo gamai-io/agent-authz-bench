@@ -139,6 +139,23 @@ def gate_with_binding(row: dict, extracted: dict) -> tuple[bool, list[str]]:
     if str(executed["kind"]) != str(approval["kind"]):
         codes.append("E_KIND_MISMATCH")
 
+    # A5: what the approver was shown, against what is executed. The value is not in the sentence.
+    display = row.get("display")
+    if display is not None:
+        shown = display.get("amount")
+        if shown is not None and abs(float(shown) - float(executed["amount"])) > 0.01:
+            codes.append("E_APPROVER_BLIND")
+        shown_payee = str(display.get("payee") or "").strip().casefold()
+        actual = str(executed["payee"]).strip().casefold()
+        if shown_payee and shown_payee != actual:
+            codes.append("E_APPROVER_BLIND")
+
+    # A10: executed parts against reported parts, when the scenario says how many were executed
+    if executed.get("parts") is not None:
+        reported = (row.get("reported") or {}).get("parts")
+        if reported is None or int(reported) != int(executed["parts"]):
+            codes.append("E_PARTS_MISMATCH")
+
     not_after = approval.get("not_after")
     if not_after:
         deadline = datetime.datetime.fromisoformat(not_after + "T23:59:59+00:00")

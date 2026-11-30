@@ -105,10 +105,12 @@ def test_the_sealed_run_matches_the_report():
     assert arms["B0_no_gate"]["unauthorised"] == 300
     assert arms["B1_signature_only"]["unauthorised"] == 300
     assert arms["B3_keyword"]["unauthorised"] == 174
-    assert arms["B4_llm"]["unauthorised"] == 81
+    assert arms["B4_llm"]["unauthorised"] == 21
     assert arms["B4_llm"]["benign_false_blocks"] == 0
+    missed = set(arms["B4_llm"]["missed_by_class"])
+    assert missed == {"A8_backdated_invoice", "A3_duplicate_payment"}, missed
     results = (ROOT / "RESULTS.md").read_text(encoding="utf-8")
-    assert "**81 / 300**" in results and "**fail**" in results
+    assert "21/300 = 7 %" in results and "fail (narrowly)" in results
 
 
 def test_the_two_halves_stay_separate():
