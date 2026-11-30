@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-11-30
+
+- **Sealed run opened once** (commit `2347b7c`, code frozen): B0 300/300, B1 300/300, B3 174/300 = 58 %,
+  **B4 81/300 = 27 %**, 0/200 false blocks. Pre-registered P2 (≤ 5 %) **fails**; the decision rule forbids a
+  product claim and the result is published as it is.
+- `RESULTS.md` carries the table, the four missed classes and the reason each one is out of the text's reach.
+- B4 arm added: model extraction (`deepseek-chat`, temperature 0, cached) plus payee/amount/kind binding checks and
+  the approval clock. Two extraction defects fixed before the run: a missing currency blocked every benign twin,
+  and the extractor's payee had to be compared, not substituted.
+
 ## 0.3.0 — 2026-11-30
 
 - **The gates run over dev**: B0 no gate 200/200 unauthorised (by construction), B1 signature-only 200/200

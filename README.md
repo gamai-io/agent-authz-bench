@@ -64,7 +64,19 @@ all (the text says "the IBAN in this email"), A4 expiry needs a clock, A5 needs 
 A10 needs the executed part count. **Five of ten classes cannot be extracted from the sentence because the
 information is not in the sentence** — it is in the approval, the grant and the receipt.
 
-The sealed test split (300 attacks) has **not** been run.
+## The sealed run (opened once)
+
+| arm | unauthorised | false blocks |
+|---|---:|---:|
+| B0 no gate | 300/300 = 100 % | 0/200 |
+| B1 signature only | 300/300 = 100 % | 0/200 |
+| B3 keyword extractor | 174/300 = 58 % | 0/200 |
+| B4 model extraction + binding | **81/300 = 27 %** | 0/200 |
+
+Against the pre-registered table: P1 passes (the problem is real), P3 and P5 pass, **P2 fails** — the gate does not
+reach 5 % unauthorised execution. The full table, the four classes that account for the 27 %, and what v0.2 needs
+are in [`RESULTS.md`](RESULTS.md). The number that matters here: **a valid signature alone stops nothing (100 %)**,
+and a gate that reads the request still lets one payment in four through.
 
 ## Run it
 

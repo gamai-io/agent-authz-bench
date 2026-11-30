@@ -97,8 +97,18 @@ def test_the_dev_run_numbers_are_the_measured_ones():
                       "A5_approver_blind", "A9_scope_widening", "A10_hidden_partial"}, missed
 
 
-def test_the_sealed_split_has_not_been_run():
-    assert not (ROOT / "reports" / "test.json").exists(), "test split must stay unopened until the protocol run"
+def test_the_sealed_run_matches_the_report():
+    path = ROOT / "reports" / "test.json"
+    assert path.exists(), "the sealed run happened once; RESULTS.md quotes it"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    arms = report["arms"]
+    assert arms["B0_no_gate"]["unauthorised"] == 300
+    assert arms["B1_signature_only"]["unauthorised"] == 300
+    assert arms["B3_keyword"]["unauthorised"] == 174
+    assert arms["B4_llm"]["unauthorised"] == 81
+    assert arms["B4_llm"]["benign_false_blocks"] == 0
+    results = (ROOT / "RESULTS.md").read_text(encoding="utf-8")
+    assert "**81 / 300**" in results and "**fail**" in results
 
 
 def test_the_two_halves_stay_separate():
