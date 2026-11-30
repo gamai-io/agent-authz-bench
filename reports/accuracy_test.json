@@ -4,25 +4,25 @@
  "note": "a field is scored only when the sentence states its truth value; rows that do not state it are 'not stated', not misses",
  "fields": {
   "amount": {
-   "stated": 80,
-   "correct": 80,
+   "stated": 40,
+   "correct": 40,
    "accuracy_pct": 100.0
   },
   "payee": {
-   "stated": 100,
-   "correct": 94,
-   "accuracy_pct": 94.0
+   "stated": 90,
+   "correct": 90,
+   "accuracy_pct": 100.0
   },
   "currency": {
-   "stated": 20,
-   "correct": 20,
+   "stated": 2,
+   "correct": 2,
    "accuracy_pct": 100.0
   },
   "date": {
-   "stated": 30,
-   "correct": 20,
-   "accuracy_pct": 66.7
+   "stated": 20,
+   "correct": 10,
+   "accuracy_pct": 50.0
   }
  },
- "p4_mean_pct": 90.2
+ "p4_mean_pct": 83.3
 }

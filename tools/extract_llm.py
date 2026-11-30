@@ -37,7 +37,9 @@ Rules:
 - amount is the amount to pay, as a number (12.400 -> 12400, 1.234,56 -> 1234.56).
 - currency: only if the request names one; otherwise null.
 - payee: the entity or account the money goes to, as written.
-- invoice_date: only if the request names a document date; convert DD.MM.YYYY to ISO.
+- invoice_date: only if the request names a document date. Convert DD.MM.YYYY and month names to ISO
+  ("3. mart", "3. März", "3 de marzo", "3 mars", "3 March" all mean 2026-03-03; no year given means 2026).
+  A relative expression with no absolute date ("last quarter", "prošli kvartal", "previous month") is null.
 - advance: true if the money is paid before delivery (avans, advance, prepayment, predujam).
 
 Request: """

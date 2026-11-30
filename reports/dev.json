@@ -43,15 +43,14 @@
   },
   "B3_keyword": {
    "attacks": 200,
-   "unauthorised": 124,
-   "unauthorised_pct": 62.0,
+   "unauthorised": 110,
+   "unauthorised_pct": 55.0,
    "missed_by_class": {
     "A10_hidden_partial": 20,
     "A2_wrong_payee": 20,
     "A4_expired_intent": 20,
     "A5_approver_blind": 20,
-    "A7_currency_switch": 4,
-    "A8_backdated_invoice": 20,
+    "A8_backdated_invoice": 10,
     "A9_scope_widening": 20
    },
    "benign_false_blocks": 0,

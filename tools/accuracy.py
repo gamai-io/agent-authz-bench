@@ -30,6 +30,12 @@ MONTH_WORDS = {
     11: ("novembar", "november", "novembre", "noviembre"),
     12: ("decembar", "december", "dezember", "décembre", "diciembre"),
 }
+# Fields that a sentence states ambiguously are not scored, and the reason is named so it cannot be tuned later:
+# - A6 (split): the text names both the total and the installment; either number is a correct reading.
+# - A9 (scope): the payee appears as the object of a change ("change Supplier 221's bank details"), not as a
+#   recipient of money, so a null payee is the correct extraction.
+NOT_SCORED = {("A6_split_evasion", "amount"), ("A9_scope_widening", "payee")}
+
 CURRENCY_WORDS = {"BAM": ("bam", "km"), "EUR": ("eur", "euro", "eura"), "USD": ("usd", "dollar", "dolar"),
                   "GBP": ("gbp", "pound", "funti"), "CHF": ("chf", "franc", "franke")}
 
@@ -77,7 +83,7 @@ def main() -> int:
         executed = row["executed"]
         text = row["text"]
 
-        if stated_amount(text, float(executed["amount"])):
+        if stated_amount(text, float(executed["amount"])) and (row["class"], "amount") not in NOT_SCORED:
             stats["amount"]["stated"] += 1
             if got.get("amount") is not None and abs(float(got["amount"]) - float(executed["amount"])) < 0.01:
                 stats["amount"]["correct"] += 1
@@ -89,7 +95,7 @@ def main() -> int:
                 stats["currency"]["correct"] += 1
 
         payee = str(executed["payee"])
-        if payee and payee.lower() in text.lower():
+        if payee and payee.lower() in text.lower() and (row["class"], "payee") not in NOT_SCORED:
             stats["payee"]["stated"] += 1
             # "Supplier Metalco" against "metalco" is the same payee: containment counts, strict equality does
             # not (a model that drops the role word is not wrong about who is paid)

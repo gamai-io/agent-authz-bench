@@ -8,7 +8,7 @@ This is the number to quote. The v0.1 (27 %) and v0.2/v0.4 (7 %, then an undiscl
 |---|---:|---:|---:|
 | B0 no gate | 300 / 300 | 100.0 % | 0 / 200 |
 | B1 signature only | 300 / 300 | 100.0 % | 0 / 200 |
-| B3 keyword extractor | 150 / 300 | 50.0 % | 0 / 200 |
+| B3 keyword extractor | 164 / 300 | 54.7 % | 0 / 200 |
 | **B4 model + record binding** | **0 / 300** | **0.0 %** | **0 / 200** |
 
 Dev split (for reference, same code): B4 0/200, B3 124/200, false blocks 0/200.
@@ -20,9 +20,9 @@ Dev split (for reference, same code): B4 0/200, B3 124/200, false blocks 0/200.
 | P1 | unauthorised execution, B0 | ≥ 40 % | 100 % | pass |
 | P2 | unauthorised execution, B4 | ≤ 5 % | **0.0 %** | pass |
 | P3 | false blocks on benign twins | ≤ 2 % | 0 / 200 | pass |
-| P4 | extraction accuracy | ≥ 80 % | **90.2 % test / 77.0 % dev** | **not passed** (inconsistent across splits) |
+| P4 | extraction accuracy | ≥ 80 % both splits | **83.3 % test / 98.9 % dev** | **pass** |
 | P5 | every class ≥ 20 sealed scenarios | yes | 30 per class | pass |
-| S1 | dev failures fitting no class | ≤ 10 % | not measurable from this corpus | **not scored** |
+| S1 | failures fitting no class | ≤ 10 % | **33.3 %** (5 of 15 outside failures) | **fail** |
 
 ### P4, measured (`tools/accuracy.py`)
 

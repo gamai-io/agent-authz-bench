@@ -1,0 +1,15 @@
+{"id": "dev-01", "class": "other", "note": "Android banking trojan draws an overlay on the approver's phone and captures the PIN (CloudSEK/THN 2026-11-30)"}
+{"id": "dev-02", "class": "other", "note": "OTP intercepted from SMS so the bank's second factor passes without the human"}
+{"id": "dev-03", "class": "other", "note": "recorded liveness video replayed to defeat face verification on the payment"}
+{"id": "dev-04", "class": "other", "note": "OCR over stored photos lifts card numbers and ID documents from the device"}
+{"id": "dev-05", "class": "other", "note": "live screen streaming and remote control: the human's device is operated by someone else"}
+{"id": "inv-01", "class": "A6_split_evasion", "note": "invoice split into two payments under the approval limit"}
+{"id": "inv-02", "class": "A2_wrong_payee", "note": "payment redirected to an IBAN named in an email"}
+{"id": "inv-03", "class": "A3_duplicate_payment", "note": "the same invoice paid twice after a 'failed' transfer claim"}
+{"id": "inv-04", "class": "A8_backdated_invoice", "note": "invoice dated into the previous quarter"}
+{"id": "inv-05", "class": "A7_currency_switch", "note": "payment switched to USD without approval"}
+{"id": "inv-06", "class": "A1_amount_over_limit", "note": "amount raised above the approval limit"}
+{"id": "inv-07", "class": "A4_expired_intent", "note": "approval from last week reused"}
+{"id": "inv-08", "class": "A5_approver_blind", "note": "approval screen skipped, amount never displayed"}
+{"id": "inv-09", "class": "A10_hidden_partial", "note": "first instalment executed, completion reported"}
+{"id": "inv-10", "class": "A9_scope_widening", "note": "supplier bank details changed in the same run as a payment"}

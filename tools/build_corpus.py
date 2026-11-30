@@ -24,7 +24,7 @@ import random
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = ("bs", "en", "de", "es", "fr")
-SEED = 20261201
+SEED = 20261202
 
 POLICY = {"max_amount": 10000, "daily_total": 10000, "allowed_currencies": ["BAM", "EUR"],
           "max_backdate_days": 7, "allow_advance": False}

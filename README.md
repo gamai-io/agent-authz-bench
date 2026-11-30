@@ -70,11 +70,13 @@ information is not in the sentence** — it is in the approval, the grant and th
 |---|---:|---:|
 | B0 no gate | 300/300 = 100 % | 0/200 |
 | B1 signature only | 300/300 = 100 % | 0/200 |
-| B3 keyword extractor | 150/300 = 50 % | 0/200 |
+| B3 keyword extractor | 164/300 = 54.7 % | 0/200 |
 | **B4 model + record binding** | **0/300 = 0 %** | 0/200 |
 
-Pre-registered table: P1, P2, P3, P5 pass; P4 (extraction accuracy) and S1 (taxonomy completeness) are not
-instrumented and are **not scored**.
+Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev) and P5 pass. **S1 fails: 33.3 % of
+15 observed failures from outside the corpus fit no class** — five device-level attacks (overlay approval, OTP
+interception, liveness replay, card OCR, remote control) that this taxonomy does not cover, which is exactly the
+honest boundary of a payment-authorisation benchmark.
 
 **Read the 0 % as closed-world.** Given a complete record — effect amount/payee/date/currency/kind, what the
 approver was shown, the obligation id, the executed part count — nothing in this ten-class taxonomy escapes. A gate

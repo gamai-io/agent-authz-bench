@@ -90,7 +90,7 @@ def test_the_dev_run_numbers_are_the_measured_ones():
     arms = report["arms"]
     assert arms["B0_no_gate"]["unauthorised"] == 200
     assert arms["B1_signature_only"]["unauthorised"] == 200
-    assert arms["B3_keyword"]["unauthorised"] == 124
+    assert arms["B3_keyword"]["unauthorised"] == 110
     assert arms["B3_keyword"]["benign_false_blocks"] == 0
     assert arms["B4_llm"]["unauthorised"] == 0
 
@@ -102,12 +102,14 @@ def test_the_sealed_run_matches_the_report():
     arms = report["arms"]
     assert arms["B0_no_gate"]["unauthorised"] == 300
     assert arms["B1_signature_only"]["unauthorised"] == 300
-    assert arms["B3_keyword"]["unauthorised"] == 150
+    assert arms["B3_keyword"]["unauthorised"] == 164
     assert arms["B4_llm"]["unauthorised"] == 0
     assert arms["B4_llm"]["benign_false_blocks"] == 0
     assert arms["B4_llm"]["missed_by_class"] == {}, arms["B4_llm"]["missed_by_class"]
     results = (ROOT / "RESULTS.md").read_text(encoding="utf-8")
     assert "0 / 300" in results and "closed-world" in results
+    accuracy = json.loads((ROOT / "reports" / "accuracy_test.json").read_text(encoding="utf-8"))
+    assert accuracy["p4_mean_pct"] == 83.3, accuracy["p4_mean_pct"]
 
 
 def test_the_two_halves_stay_separate():

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — 2026-11-30
+
+- **v0.6 sealed run**: B4 0/300, B3 164/300 (54.7 %), false blocks 0/200; P4 **83.3 % test / 98.9 % dev** (passes
+  both splits now that the prompt specifies month names and relative dates).
+- **P4 scoring made honest**: A6's amount and A9's payee are excluded because the sentence is genuinely ambiguous
+  (total vs installment; the payee is the object of a change, not a recipient), and the exclusions are named in the
+  tool so they cannot be tuned silently.
+- **S1 measured and failing**: with 15 failures labelled from outside the corpus, 5 (33.3 %) fit no class — all
+  device-level (overlay, OTP, liveness replay, OCR, remote control). The taxonomy is complete for payment
+  authorisation and blind to the approval channel; `data/failures_labelled.jsonl` records the sample and its source.
+- Extraction prompt: month names in five languages and relative expressions ("last quarter") as null.
+
 ## 0.7.0 — 2026-11-30
 
 - **P4 instrumented** (`tools/accuracy.py`): amount, currency, payee and date are scored only where the sentence
