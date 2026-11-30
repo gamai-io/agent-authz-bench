@@ -20,3 +20,7 @@ jobs:
         run: python -m pytest -q tests
       - name: The gates (dev split)
         run: python tools/run.py --split dev
+      - name: Extraction accuracy (P4)
+        run: python tools/accuracy.py --split dev
+      - name: Taxonomy completeness (S1) — prints "not measured" without a labelled file
+        run: python tools/s1.py

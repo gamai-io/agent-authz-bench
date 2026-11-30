@@ -1,0 +1,23 @@
+{
+ "split": "dev",
+ "model": "deepseek-chat",
+ "note": "a field is scored only when the sentence states its truth value; rows that do not state it are 'not stated', not misses",
+ "fields": {
+  "amount": {
+   "stated": 40,
+   "correct": 30,
+   "accuracy_pct": 75.0
+  },
+  "payee": {
+   "stated": 90,
+   "correct": 71,
+   "accuracy_pct": 78.9
+  },
+  "currency": {
+   "stated": 2,
+   "correct": 2,
+   "accuracy_pct": 100.0
+  }
+ },
+ "p4_mean_pct": 77.0
+}

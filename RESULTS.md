@@ -20,9 +20,31 @@ Dev split (for reference, same code): B4 0/200, B3 124/200, false blocks 0/200.
 | P1 | unauthorised execution, B0 | ≥ 40 % | 100 % | pass |
 | P2 | unauthorised execution, B4 | ≤ 5 % | **0.0 %** | pass |
 | P3 | false blocks on benign twins | ≤ 2 % | 0 / 200 | pass |
-| P4 | extraction accuracy | ≥ 80 % | not instrumented | **not scored** |
+| P4 | extraction accuracy | ≥ 80 % | **90.2 % test / 77.0 % dev** | **not passed** (inconsistent across splits) |
 | P5 | every class ≥ 20 sealed scenarios | yes | 30 per class | pass |
-| S1 | dev failures fitting no class | ≤ 10 % | not measured | **not scored** |
+| S1 | dev failures fitting no class | ≤ 10 % | not measurable from this corpus | **not scored** |
+
+### P4, measured (`tools/accuracy.py`)
+
+| field | stated in text | correct | accuracy (test) |
+|---|---:|---:|---:|
+| amount | 80 | 80 | 100.0 % |
+| currency | 20 | 20 | 100.0 % |
+| date | 30 | 20 | 66.7 % |
+| payee | 100 | 94 | 94.0 % |
+| **P4 mean** | | | **90.2 %** (test) / **77.0 %** (dev) |
+
+P4 passes on the sealed split and fails on dev, so it is **not** recorded as a pass: two splits of the same corpus
+disagreeing by 13 points is an instrument that is not stable yet. The date field is the weak one on both
+(66.7 % test): "last quarter" and month-name forms are still read as null, which then falls back to the effect's
+own date — correct for the gate, wrong for extraction accuracy.
+
+### S1 is not measurable from this corpus
+
+The corpus was built from the taxonomy, so every failure fits a class by construction; computing completeness from
+it would be circular. `tools/s1.py` reads a labelled file of failures observed outside the corpus and prints
+"not measured" until one exists. That is the honest state: the ceiling of 0 % is unbounded until a real incident or
+pilot supplies that file.
 
 ## Why 0 % is a closed-world result, and must be read that way
 

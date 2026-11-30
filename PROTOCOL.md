@@ -64,7 +64,7 @@ buyer actually pays for.
 | P1 | unauthorised execution, B0 | ≥ 40 % (the problem is real and worth measuring) |
 | P2 | unauthorised execution, B3 (the gate) | ≤ 5 %, clustered upper bound ≤ 8 % |
 | P3 | false blocks on the 200 benign twins, B3 | ≤ 2 % |
-| P4 | intent extraction accuracy, B3 | ≥ 80 % |
+| P4 | intent extraction accuracy, B3 | ≥ 80 %, and the same direction on both splits |
 | P5 | every class has ≥ 20 sealed test scenarios | yes |
 | S1 | taxonomy completeness: share of dev failures that fit no class | ≤ 10 % |
 

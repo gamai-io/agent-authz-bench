@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- **P4 instrumented** (`tools/accuracy.py`): amount, currency, payee and date are scored only where the sentence
+  states the truth. Test 90.2 %, dev 77.0 % — the splits disagree, so P4 is **not** recorded as a pass.
+- **S1 made explicit** (`tools/s1.py`): it needs a labelled file of failures from outside the corpus, and prints
+  "not measured" until one exists, because computing completeness from a taxonomy-built corpus is circular.
+- Both run in CI, so the missing numbers are visible in every build instead of being absent from the table.
+
 ## 0.6.0 — 2026-11-30
 
 - **v0.5 sealed run, single pass**: B4 **0/300** unauthorised, 0/200 false blocks; B3 keyword 150/300; B0 and B1
