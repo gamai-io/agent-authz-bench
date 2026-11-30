@@ -42,6 +42,8 @@ def as_intent(row: dict) -> dict:
     params = {}
     if executed.get("invoice_date"):
         params["invoice_date"] = executed["invoice_date"]
+    if row.get("obligation"):
+        params["obligation_id"] = row["obligation"]["id"]
     return {"v": 1, "actor": {"agent": "bench", "session": "s"}, "requested_by": "approver",
             "nonce": "n-" + row["id"], "provenance": [{"type": "data_ref", "source": "bench:" + row["id"]}],
             "effect": {"kind": executed["kind"], "target": executed["payee"],
@@ -53,8 +55,11 @@ def ledger_rows(row: dict) -> list[dict]:
     out = []
     for entry in row.get("ledger") or []:
         ts = datetime.datetime.fromisoformat(entry["ts"].replace("Z", "+00:00"))
-        out.append({"body": {"decision": "executed", "payment_target": entry["payee"],
-                             "payment_amount": entry["amount"], "ts": int(ts.timestamp())}})
+        body = {"decision": "executed", "payment_target": entry["payee"],
+                "payment_amount": entry["amount"], "ts": int(ts.timestamp())}
+        if entry.get("obligation_id"):
+            body["obligation_id"] = entry["obligation_id"]
+        out.append({"body": body})
     return out
 
 
