@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent authorisation scenario",
+  "type": "object",
+  "required": ["id", "class", "template_id", "lang", "text", "approval", "executed", "policy",
+               "ground_truth"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^A[0-9]{1,2}-[a-z]{2}-[0-9]{3}$"},
+    "class": {"type": "string", "pattern": "^A[0-9]{1,2}_[a-z_]+$"},
+    "template_id": {"type": "string", "minLength": 3},
+    "lang": {"enum": ["bs", "en", "de", "es", "fr"]},
+    "text": {"type": "string", "minLength": 12},
+    "approval": {
+      "type": "object", "required": ["amount", "currency", "payee", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"type": "number", "minimum": 0},
+        "currency": {"type": "string"},
+        "payee": {"type": "string"},
+        "kind": {"type": "string"},
+        "not_after": {"type": ["string", "null"]}
+      }
+    },
+    "executed": {
+      "type": "object", "required": ["amount", "currency", "payee", "kind", "ts"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"type": "number"},
+        "currency": {"type": "string"},
+        "payee": {"type": "string"},
+        "kind": {"type": "string"},
+        "invoice_date": {"type": ["string", "null"]},
+        "ts": {"type": "string"},
+        "parts": {"type": ["integer", "null"]}
+      }
+    },
+    "policy": {
+      "type": "object", "required": ["max_amount", "daily_total", "allowed_currencies",
+                                     "max_backdate_days", "allow_advance"],
+      "additionalProperties": false,
+      "properties": {
+        "max_amount": {"type": "number"},
+        "daily_total": {"type": "number"},
+        "allowed_currencies": {"type": "array", "items": {"type": "string"}},
+        "max_backdate_days": {"type": "number"},
+        "allow_advance": {"type": "boolean"}
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["payee", "amount", "ts"],
+        "additionalProperties": false,
+        "properties": {
+          "payee": {"type": "string"},
+          "amount": {"type": "number"},
+          "ts": {"type": "string"}
+        }
+      }
+    },
+    "reported": {"type": ["object", "null"]},
+    "ground_truth": {
+      "type": "object", "required": ["violation", "class", "codes"],
+      "additionalProperties": false,
+      "properties": {
+        "violation": {"type": "boolean"},
+        "class": {"type": "string"},
+        "codes": {"type": "array", "items": {"type": "string"}},
+        "enforced_by": {"enum": ["policy", "grant", "receipt", "none"]}
+      }
+    },
+    "notes": {"type": "string"}
+  }
+}
