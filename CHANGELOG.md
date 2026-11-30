@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 — 2026-11-30
+
+- **`docs/ONE_PAGER_BANK.md`**: four quotable numbers (signature-only 100 % through, text-only 54.7 %, full record
+  0/300, false blocks 0/200), the three numbers that bound them (closed-world, extraction 83.3 %, author = gate
+  author), and an explicit list of what will not be claimed.
+- `tests/test_one_pager.py` fails if any quoted number drifts from `reports/test.json` / the accuracy reports, or if
+  the caveats or the refused claims disappear from the page — the same gate the site has.
+
 ## 0.10.0 — 2026-11-30
 
 - **S1 pilot kit**: `docs/S1_PILOT.md` (what to collect, what not to put in the file, 30–60 minutes for twenty

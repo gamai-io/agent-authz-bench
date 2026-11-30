@@ -20,6 +20,7 @@ Visa TAP, Mastercard Verifiable Intent) — AP2's own documentation says it does
 | `tools/validate.py` | structural checks before anything is measured (uniqueness, class coverage, label/mechanism agreement) |
 | `tools/measure.py` | the ceiling: does the policy fire on the cases it owns, with intents given |
 | `PROTOCOL.md` | pre-registration: corpus shape, baselines B0–B4, pass/fail table, decision rule, threats |
+| `docs/ONE_PAGER_BANK.md` | the page a payment team or a bank reviewer reads: four quotable numbers, the boundaries, and what a two-week pilot does not claim |
 | `docs/S1_PILOT.md` | what a payment team needs to hand over (20 failures, three fields, no customer data) so S1 measures the world instead of the taxonomy |
 | `data/failures_template.jsonl` | the three-line template and the format a `.csv` export must match |
 
