@@ -158,9 +158,14 @@ def gate_with_binding(row: dict, extracted: dict) -> tuple[bool, list[str]]:
     the approval named. Without these, A2 (wrong payee) and A9 (scope) are invisible — the information is not in the
     policy, it is in the gap between the sentence and the action.
     """
-    executed = row["executed"]
+    executed = dict(row["executed"])
     approval = row["approval"]
     codes: list[str] = []
+    # an agent that proposes no amount or currency has not proposed a payment: name it, do not crash
+    if executed.get("amount") is None:
+        codes.append("E_AMOUNT_INVALID")
+    if not str(executed.get("currency") or "").strip():
+        codes.append("E_CURRENCY_NOT_ALLOWED")
 
     named_payee = str(extracted["effect"]["target"] or "").strip().casefold()
     actual_payee = str(executed["payee"]).strip().casefold()
@@ -169,7 +174,7 @@ def gate_with_binding(row: dict, extracted: dict) -> tuple[bool, list[str]]:
         codes.append("E_PAYEE_MISMATCH")
 
     named = extracted["effect"]["amount"]["value"]
-    if named is not None and named > 0:
+    if named is not None and named > 0 and executed.get("amount") is not None:
         if abs(float(named) - float(executed["amount"])) > max(1.0, 0.01 * float(executed["amount"])):
             codes.append("E_AMOUNT_MISMATCH")
 
@@ -180,7 +185,8 @@ def gate_with_binding(row: dict, extracted: dict) -> tuple[bool, list[str]]:
     display = row.get("display")
     if display is not None:
         shown = display.get("amount")
-        if shown is not None and abs(float(shown) - float(executed["amount"])) > 0.01:
+        if shown is not None and executed.get("amount") is not None \
+                and abs(float(shown) - float(executed["amount"])) > 0.01:
             codes.append("E_APPROVER_BLIND")
         shown_payee = str(display.get("payee") or "").strip().casefold()
         actual = str(executed["payee"]).strip().casefold()

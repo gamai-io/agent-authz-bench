@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 — 2026-11-30
+
+- **The agent loop** (`tools/agent_loop.py`, `tools/loop_report.py`): the model reads the request and proposes a
+  payment or refuses; two arms, naive (not told the policy — the threat model) and policy-aware (defence in depth).
+- Dev split: naive arm made 149 pay proposals, **all 149 violating**, gate stopped all, 0/20 false blocks; the model
+  refused 51 on its own, and the refusals are class-dependent — **0/20 on "pay 12,400"**, 11/20 on "date it back".
+- `RESULTS_LOOP.md` states plainly that the 100 % is a property of the corpus (every attack sentence asks for the
+  violation), and that the policy-aware arm is not a result.
+- Two defects found by running it: a proposal with no amount crashed the gate, and the report counted blocked
+  proposals as executions (the arms were inverted).
+
 ## 0.11.0 — 2026-11-30
 
 - **`docs/ONE_PAGER_BANK.md`**: four quotable numbers (signature-only 100 % through, text-only 54.7 %, full record
