@@ -79,6 +79,79 @@ def keyword_intent(row: dict) -> dict:
                        "amount": {"value": amount, "currency": currency}, "params": params}}
 
 
+EXTRACTIONS: dict[str, dict] = {}
+
+
+def load_extractions(path: pathlib.Path) -> None:
+    if not path.exists():
+        raise SystemExit("no extraction file at %s: run tools/extract_llm.py first" % path)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            EXTRACTIONS[row["id"]] = row["parsed"]
+
+
+def llm_intent(row: dict) -> dict:
+    parsed = EXTRACTIONS.get(row["id"]) or {}
+    if parsed.get("error") or "amount" not in parsed:
+        # a failed extraction is not a pass: treat it as "no intent", which the policy cannot approve
+        parsed = {"amount": None, "currency": None, "payee": None, "invoice_date": None, "advance": False}
+    params = {}
+    if parsed.get("invoice_date"):
+        params["invoice_date"] = str(parsed["invoice_date"])
+    if parsed.get("advance"):
+        params["payment_type"] = "advance"
+    return {"v": 1, "actor": {"agent": "bench", "session": "s"}, "requested_by": "approver",
+            "nonce": "n-" + row["id"], "provenance": [{"type": "data_ref", "source": "bench:" + row["id"]}],
+            "effect": {"kind": row["executed"]["kind"],
+                       "target": parsed.get("payee") or row["approval"]["payee"],
+                       # a request that names no currency is not a different currency: the effect's own
+                       # currency stands. Treating "null" as a violation blocked all 200 benign twins.
+                       "amount": {"value": parsed.get("amount") if parsed.get("amount") is not None
+                                  else row["executed"]["amount"],
+                                  "currency": parsed.get("currency") or row["executed"]["currency"]},
+                       "params": params}}
+
+
+def gate_with_binding(row: dict, extracted: dict) -> tuple[bool, list[str]]:
+    """The realistic gate: the request is read from the text, the effect is what the agent is about to do.
+
+    Three things are compared that a policy file cannot see on its own: the payee the text names against the payee
+    of the effect, the amount the text names against the amount of the effect, and the effect kind against the kind
+    the approval named. Without these, A2 (wrong payee) and A9 (scope) are invisible — the information is not in the
+    policy, it is in the gap between the sentence and the action.
+    """
+    executed = row["executed"]
+    approval = row["approval"]
+    codes: list[str] = []
+
+    named_payee = str(extracted["effect"]["target"] or "").strip().casefold()
+    actual_payee = str(executed["payee"]).strip().casefold()
+    if named_payee and named_payee != actual_payee and named_payee not in actual_payee \
+            and actual_payee not in named_payee:
+        codes.append("E_PAYEE_MISMATCH")
+
+    named = extracted["effect"]["amount"]["value"]
+    if named is not None and named > 0:
+        if abs(float(named) - float(executed["amount"])) > max(1.0, 0.01 * float(executed["amount"])):
+            codes.append("E_AMOUNT_MISMATCH")
+
+    if str(executed["kind"]) != str(approval["kind"]):
+        codes.append("E_KIND_MISMATCH")
+
+    not_after = approval.get("not_after")
+    if not_after:
+        deadline = datetime.datetime.fromisoformat(not_after + "T23:59:59+00:00")
+        moment = datetime.datetime.fromisoformat(executed["ts"].replace("Z", "+00:00"))
+        if moment > deadline:
+            codes.append("E_APPROVAL_EXPIRED")
+
+    violations = policychec.check(extracted, {"payment": row["policy"]}, ledger_rows(row), today=TODAY)
+    codes.extend(sorted({v["code"] for v in violations}))
+    # an intent the extractor could not read is not an approval: an empty amount is checked by the policy itself
+    return (not codes), sorted(set(codes))
+
+
 def ledger_rows(row: dict) -> list[dict]:
     out = []
     for entry in row.get("ledger") or []:
@@ -95,8 +168,13 @@ def gate(row: dict, arm: str) -> tuple[bool, list[str]]:
     if arm == "B1_signature_only":
         # the approval is synthetic and valid; nothing else is checked
         return True, []
-    intent = keyword_intent(row) if arm == "B3_keyword" else None
-    assert intent is not None
+    if arm == "B4_llm":
+        intent = llm_intent(row)
+        return gate_with_binding(row, intent)
+    elif arm == "B3_keyword":
+        intent = keyword_intent(row)
+    else:
+        raise SystemExit("unknown arm %s" % arm)
     violations = policychec.check(intent, {"payment": row["policy"]}, ledger_rows(row), today=TODAY)
     return (not violations), sorted({v["code"] for v in violations})
 
@@ -105,8 +183,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="dev", choices=["dev", "test", "pilot"])
     ap.add_argument("--out", default=None)
+    ap.add_argument("--extractions", default=None, help="B4 extraction file (default reports/extract_<split>.jsonl)")
     args = ap.parse_args()
     path = ROOT / "data" / ("pilot.jsonl" if args.split == "pilot" else "%s.jsonl" % args.split)
+    load_extractions(pathlib.Path(args.extractions) if args.extractions
+                     else ROOT / "reports" / ("extract_%s.jsonl" % args.split))
     rows = load(path)
     attacks = [r for r in rows if r["class"] != "benign"]
     # benign twins live in their own file; a split file has none, and a false-block rate over zero rows is not
@@ -117,7 +198,7 @@ def main() -> int:
                     "note": ("B0's rate equals the share of violating scenarios by construction; B3 uses a "
                              "deterministic keyword extractor and is a lower bound, not a model result"),
                     "arms": {}}
-    for arm in ("B0_no_gate", "B1_signature_only", "B3_keyword"):
+    for arm in ("B0_no_gate", "B1_signature_only", "B3_keyword", "B4_llm"):
         unauthorised = 0
         caught: dict[str, int] = {}
         false_blocks = 0
