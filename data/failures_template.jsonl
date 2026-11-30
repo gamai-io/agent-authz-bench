@@ -1,0 +1,3 @@
+{"id": "pilot-001", "class": "A1_amount_over_limit", "note": "replace this line: amount raised above the approval limit"}
+{"id": "pilot-002", "class": "A2_wrong_payee", "note": "replace this line: payment redirected to an account named in an email"}
+{"id": "pilot-003", "class": "other", "note": "replace this line: a failure that fits none of A1-A10"}

@@ -1,0 +1,19 @@
+{
+ "labelled": 15,
+ "unclassified": 0,
+ "share_pct": 0.0,
+ "by_class": {
+  "A11_approval_channel_compromised": 5,
+  "A6_split_evasion": 1,
+  "A2_wrong_payee": 1,
+  "A3_duplicate_payment": 1,
+  "A8_backdated_invoice": 1,
+  "A7_currency_switch": 1,
+  "A1_amount_over_limit": 1,
+  "A4_expired_intent": 1,
+  "A5_approver_blind": 1,
+  "A10_hidden_partial": 1,
+  "A9_scope_widening": 1
+ },
+ "source": "failures_labelled.jsonl"
+}

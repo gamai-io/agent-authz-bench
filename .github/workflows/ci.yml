@@ -22,5 +22,7 @@ jobs:
         run: python tools/run.py --split dev
       - name: Extraction accuracy (P4)
         run: python tools/accuracy.py --split dev
+      - name: S1 template validates (a pilot can start from it)
+        run: python tools/s1.py --validate --labelled data/failures_template.jsonl
       - name: Taxonomy completeness (S1) — failures map to a class, including the one declared out of scope
         run: python tools/s1.py

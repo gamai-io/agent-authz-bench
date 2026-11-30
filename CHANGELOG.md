@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-11-30
+
+- **S1 pilot kit**: `docs/S1_PILOT.md` (what to collect, what not to put in the file, 30–60 minutes for twenty
+  failures), `data/failures_template.jsonl`, and `tools/s1.py` now reads `.csv` as well as `.jsonl` (a payments team
+  will export from Excel), validates ids and class names, and prints the per-class distribution.
+- CI validates the template on every push, so the intake cannot rot.
+- The honest framing is in the doc: if a real team reports a case as `other`, **the taxonomy is wrong, not the team**.
+
 ## 0.9.0 — 2026-11-30
 
 - **A11 `approval_channel_compromised` added and declared out of scope by design** (`enforceable: false`):
