@@ -34,3 +34,28 @@ about speed and reach, not about a new class of vulnerability.
 **Status if it were scored.** `unverified`. The claim has an author (the Government of Canada) and a date
 (30 November 2026); it has no published evidence bundle. Citing it as proof that "AI breaks authorization"
 would be exactly the failure this benchmark measures in agents: a claim quoted as a result.
+
+## 2026-11-30 — Docker Sandboxes, CVE-2026-136998: the approval was bound to a name
+
+**Source of record.** The Hacker News, 2026-12-01 (`thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html`),
+CVE record `cve.org/CVERecord?id=CVE-2026-136998`, Docker Sandboxes release notes 0.55.0; research by Peyton Kennedy
+(Endor Labs). Fixed in 0.55.0 on 2026-11-30; affects every earlier version on macOS, Windows and Linux.
+
+**What happened.** A developer approved a third-party agent kit's credential request; the approval recorded the
+service and the domains they agreed to, and that record was never read at request time. The proxy checked only that a
+binding existed for the service name and then sent the real API key to whatever domains the *current* kit version
+named. Replacing the kit at the same reference sent an Anthropic key in cleartext to a test server, with no prompt,
+while the policy log recorded the connection as allowed and said nothing about key injection. Thirteen built-in
+integrations share the path; CVSS 3.1 8.2, vendor 5.6 under CVSS 4.0. The VM boundary held — the failure was in what
+the approval was attached to.
+
+**Why it is in this repository.** It is the authorization-alignment failure this benchmark calls **A9 scope
+widening**, with an **A5** flavour: the approver authorised one artefact and a different one executed. It is not A11 —
+the approval channel itself was not compromised; the approval simply did not cover the thing that ran. The fix Docker
+shipped (destination enforcement per key and per OAuth grant; a binding with no destinations treated as missing) is
+the server-side version of the rule this benchmark measures at the record level.
+
+**Status if it were scored.** `unverified` as an attack against this corpus — the public record has no per-record
+evidence, and the researcher's reproduction used a dummy key on his own machine. What is measurable is the class:
+an approval whose scope is a name rather than a content digest cannot survive an update, and A9 exists to make that
+visible.

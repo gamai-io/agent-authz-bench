@@ -91,6 +91,9 @@ liveness replay, card OCR, remote control) map to **A11 `approval_channel_compro
 out of scope by design (`enforceable: false`). Passing S1 means every failure has a name, not that every failure can be
 stopped.
 
+**The 300 sealed scenarios are a slot permutation of the same 50 templates**, not an independent corpus
+(`RESULTS.md`): a dev-set figure in a sealed wrapper, which is why the headline names the condition.
+
 **Read the 0 % as closed-world, and as B4's number, not the gate's.** Given a complete record — effect amount/payee/date/currency/kind, what the
 approver was shown, the obligation id, the executed part count — nothing in this ten-class taxonomy escapes. A gate
 that sees only the sentence gets 50 % (B3). Nothing here measures a violation outside the taxonomy, because the
