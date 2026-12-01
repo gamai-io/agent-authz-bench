@@ -15,3 +15,6 @@ keywords:
   - benchmark
   - reproducibility
   - AI agents
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24732642
