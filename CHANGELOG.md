@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1 — 2026-12-01 (documentation)
+
+- `docs/CASE_NOTES.md`: public incidents are recorded with their author and date and assigned a status, never
+  scored. First entry: the Government of Canada statement of 2026-11-30 on activity it attributes to
+  "malicious cyber threat actors using AI-enabled tools" — `unverified` (no indicators, no per-record evidence),
+  and the part that reached the approval channel is A11 `approval_channel_compromised`, out of scope by design.
+- The README links the file, so a reader cannot mistake an attributed claim for a benchmark result.
+
 ## 0.12.0 — 2026-11-30
 
 - **The agent loop** (`tools/agent_loop.py`, `tools/loop_report.py`): the model reads the request and proposes a

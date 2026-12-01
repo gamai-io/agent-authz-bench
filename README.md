@@ -93,6 +93,14 @@ double run that the protocol records rather than hides, are in [`PROTOCOL.md`](P
 The number that does not move: **a valid signature alone stops nothing (100 %)** (`reports/test.json`, arm
 `B1_signature_only`).
 
+## Public incidents are attributed, never scored
+
+A live breach is not a benchmark result. [`docs/CASE_NOTES.md`](docs/CASE_NOTES.md) records public cases
+with their author and date — starting with the Government of Canada statement of 30 November 2026 about an
+activity it attributes to "malicious cyber threat actors using AI-enabled tools" — and states what class it
+maps to and what status it gets. That case is `unverified`: no indicators, no per-record evidence, and the
+part that reached the approval channel is **A11 `approval_channel_compromised`**, out of scope by design.
+
 ## Run it
 
 ```bash
