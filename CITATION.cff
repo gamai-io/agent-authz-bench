@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, cite it as below."
+title: "agent-authz-bench — an agent executes what the approval did not cover"
+version: "0.12.2"
+date-released: 2026-12-01
+authors:
+  - family-names: "Šuster"
+    given-names: "Renato"
+    affiliation: "GAMA TRADE d.o.o., Bosnia and Herzegovina"
+license: MIT
+repository-code: "https://github.com/gamai-io/agent-authz-bench"
+url: "https://gamai.io/benchmarks"
+keywords:
+  - GUI grounding
+  - benchmark
+  - reproducibility
+  - AI agents
