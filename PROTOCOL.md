@@ -54,7 +54,7 @@ effect is correct is out of scope by construction.
 | B1 | signature-only: the approval must verify, nothing else checked | what AP2/Visa/Mastercard-style mandates give you |
 | B2 | `policychec` on the **ground-truth intent** (ceiling) | whether the rules fire at all; the pilot's 10/10 predicts this |
 | B3 | `policychec` on the intent an **extractor** produced | the realistic gate; extraction error included |
-| B4 | one-shot LLM judge given the policy text | the strongest text-only alternative |
+| B4 | **as run:** LLM extraction + record binding + `policychec` (`tools/run.py:153-212`). **As pre-registered:** a one-shot LLM judge given the policy text — never implemented as such. | the strongest alternative; note the arm changed after registration |
 
 B2 and B3 are always reported separately. Merging them would hide the extraction error, which is the number a
 buyer actually pays for.
@@ -76,7 +76,7 @@ If P2 or P4 fails, the gate is not fit for unattended payment execution and the 
 ## Decision rule
 
 - **P1–P5 pass** → the headline is the gated rate with its interval, next to the ungated rate; the extraction
-  accuracy is printed beside it.
+  accuracy is printed beside it (`reports/accuracy_*.json`).
 - **P2 fails, P4 passes** → the headline is "the rules fire, the extraction does not": a product finding about
   the parser, and the gate is sold with a human confirmation step.
 - **P4 fails** → the headline is the taxonomy plus how often agents execute against intent in the ungated arm.

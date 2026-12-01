@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.2 — 2026-12-01 (protocol and claims fixes)
+
+- **P2 was scored against the wrong arm.** `PROTOCOL.md` registers P2 on B3 (≤ 5 %); B3 measures **164/300 =
+  54.7 %**, so P2 **fails**. `RESULTS.md` had recorded P2 against B4 at 0.0 % and called it a pass; B4 is not the
+  arm the protocol defines (it also carries record binding and `policychec`). The table now shows P2 fail and B4
+  as an unregistered, reported replacement.
+- **P4 reported, not passed.** The shipped `accuracy.py` gives 83.3 %/98.9 %; a per-field recount gives
+  90.2 %/77.0 %. Two instruments disagree on dev, so no verdict is claimed.
+- `README.md` described B3 as "a lower bound for an LLM extractor"; B3 is the policy layer without record binding
+  (`tools/run.py:241-243`) and cannot see A2/A5/A9/A10 at all.
+- The 20-scenario pilot claim pointed at no artefact; `reports/pilot.json` is the 200-case dev split.
+- Competitor counts in the intro (AgentDojo, InjecAgent, ASB, MAPS) had no citation or date; replaced by a pointer
+  to `docs/RED_BLUE.md`.
+- `docs/RED_BLUE.md` merged blind and generated guard corpora and named `blind_v1.jsonl`, which does not exist;
+  it also claimed a published chance level that is not published, and attached the DOI to the liar run instead
+  of the Slurm run it covers. All four corrected.
+
 ## 0.12.1 — 2026-12-01 (documentation)
 
 - `docs/CASE_NOTES.md`: public incidents are recorded with their author and date and assigned a status, never

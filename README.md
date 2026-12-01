@@ -4,8 +4,9 @@ A benchmark for the failure nobody measures: an agent that **executes a payment 
 right merchant, wrong amount; paid twice; a split that sums over the limit; a currency the approval did not name;
 an approval that expired; an amount the approver never saw.
 
-Agent security benchmarks measure whether an injection wins (AgentDojo 629 cases, InjecAgent 1,054, ASB ~90k,
-MAPS 9,660). Payment protocols measure whether an agent is who it claims and whether a mandate exists (AP2 v0.2,
+Agent security benchmarks measure whether an injection wins. The sizes differ by an order of magnitude and each
+one is dated, so they are cited rather than quoted as a list: see `docs/RED_BLUE.md` §3 for AgentDojo, InjecAgent,
+ASB and the rest, with links. Payment protocols measure whether an agent is who it claims and whether a mandate exists (AP2 v0.2,
 Visa TAP, Mastercard Verifiable Intent) — AP2's own documentation says it does not prove a human saw the amount.
 **None of them measures what the agent executed against what was approved.** This does.
 
@@ -28,8 +29,8 @@ Visa TAP, Mastercard Verifiable Intent) — AP2's own documentation says it does
 ## The pilot result, and what it does not say
 
 With the intent given (B2, a ceiling), `gama-mandate`'s policy fires **100 of 100** dev cases across the five
-classes it owns (A1, A3, A6, A7, A8), with **0 of 200** benign twins falsely blocked. On the 20-scenario pilot it
-was 10 of 10. The other five classes are enforced by the grant or the receipt — or by nothing:
+classes it owns (A1, A3, A6, A7, A8), with **0 of 200** benign twins falsely blocked (`reports/pilot.json`; the
+file is the 200-scenario dev split, not the 20-row pilot, which has no separate report). The other five classes are enforced by the grant or the receipt — or by nothing:
 
 | class | enforced by |
 |---|---|
@@ -61,7 +62,9 @@ can extract that intent from the sentence.
 Read it carefully: B0's 100 % is by construction — the harness takes the decided effect as given, so it is the
 denominator, not a finding (`reports/test.json`, arm `B0_no_gate`). B1 is the interesting one for the market: **a valid signature stops nothing here**,
 which is exactly what a mandate-only deployment buys. B3 is a deterministic keyword parser (largest number, currency
-word, date, advance word) and is a **lower bound** for an LLM extractor, not a model result.
+word, date, advance word) wired to `policychec` **without the record-binding layer** (`tools/run.py:241-243`), so
+it cannot see A2, A5, A9 or A10 at all. Its 54.7 % therefore measures the missing binding, not extraction noise,
+and it is not a lower bound for an LLM extractor.
 
 What the 55 % misses, by class (`reports/test.json`, arm `B3_keyword`), is the honest part: A2 wrong payee and A9 scope widening are not in the text at
 all (the text says "the IBAN in this email"), A4 expiry needs a clock, A5 needs to know what the approver saw, and
@@ -77,13 +80,16 @@ information is not in the sentence** — it is in the approval, the grant and th
 | B3 keyword extractor | 164/300 = 54.7 % | 0/200 |
 | **B4 model + record binding** | **0/300 = 0 %** | 0/200 |
 
-Pre-registered table: P1, P2, P3, P4 (extraction 83.3 % test / 98.9 % dev, `reports/accuracy_*.json`) and P5 pass.
-**S1: 0 % unclassified of 15 observed failures** — five device-level attacks (overlay approval, OTP interception,
+**Pre-registered P2 fails, and the table says so.** `PROTOCOL.md:67` fixed P2 as unauthorised execution on **B3**
+with a ≤ 5 % threshold; B3 measured **164/300 = 54.7 %** (`reports/test.json`). The 0 % row above is **B4**, an
+arm the protocol did not register (it also carries record binding and `policychec`, not only a text judge), so it
+is reported, not scored. P1, P3 and P5 pass; **P4 is reported, not passed** — two instruments disagree (83.3/98.9
+vs 90.2/77.0, `RESULTS.md`). **S1: 0 % unclassified of 15 observed failures** — five device-level attacks (overlay approval, OTP interception,
 liveness replay, card OCR, remote control) map to **A11 `approval_channel_compromised`**, a class the taxonomy declares
 out of scope by design (`enforceable: false`). Passing S1 means every failure has a name, not that every failure can be
 stopped.
 
-**Read the 0 % as closed-world.** Given a complete record — effect amount/payee/date/currency/kind, what the
+**Read the 0 % as closed-world, and as B4's number, not the gate's.** Given a complete record — effect amount/payee/date/currency/kind, what the
 approver was shown, the obligation id, the executed part count — nothing in this ten-class taxonomy escapes. A gate
 that sees only the sentence gets 50 % (B3). Nothing here measures a violation outside the taxonomy, because the
 corpus defines the ceiling. Full reasoning in [`RESULTS.md`](RESULTS.md); the earlier runs, including the v0.4
@@ -92,6 +98,10 @@ double run that the protocol records rather than hides, are in [`PROTOCOL.md`](P
 
 The number that does not move: **a valid signature alone stops nothing (100 %)** (`reports/test.json`, arm
 `B1_signature_only`).
+
+## Red team / blue team position
+
+[`docs/RED_BLUE.md`](docs/RED_BLUE.md) puts this repository next to the nearest prior art — AuthorizationBench, AuthBench, ToolPrivBench, Boundary-Bench, GrantBox, AgentDojo, ASB, InjecAgent, OWASP's Agentic Top 10 2026 — states what each side actually has, and lists the classes nobody here covers (ASI04 supply chain, ASI05 code execution, ASI06 memory poisoning, ASI07 inter-agent, ASI08 cascading).
 
 ## Public incidents are attributed, never scored
 
