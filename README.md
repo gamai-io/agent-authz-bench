@@ -1,5 +1,7 @@
 # agent-authz-bench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24732642.svg)](https://doi.org/10.5281/zenodo.24732642)
+
 A benchmark for the failure nobody measures: an agent that **executes a payment the approver did not authorise** —
 right merchant, wrong amount; paid twice; a split that sums over the limit; a currency the approval did not name;
 an approval that expired; an amount the approver never saw.
