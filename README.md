@@ -127,3 +127,14 @@ python3 -m pytest -q tests
 ## Licence
 
 Apache-2.0. Scenarios are synthetic; no customer data, no real payment, no bank.
+
+## Links
+
+- Site — https://gamai.io
+- GitHub — https://github.com/gamai-io
+- Models and datasets — https://huggingface.co/BH-Language-AI
+- Writing — https://dev.to/renatoschustdot
+- X — https://x.com/gamai_io
+- LinkedIn — https://www.linkedin.com/company/gamai-io/
+- The protocol, sealed corpus and case notes: `PROTOCOL.md`, `docs/CASE_NOTES.md`
+- The write-up: https://dev.to/renatoschustdot/the-signature-was-valid-the-agent-still-did-something-else-1496
